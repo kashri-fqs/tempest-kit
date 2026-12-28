@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ערכת הטמפסט</title>
 <meta name="claude:search" content="ערכת כלים לאידוי בטמפסט 2 ובדיינאווייפ: מחשבון אינדוקציה שנותן הספק ושניות לפי כיפה, כדוריות וקערה, משחק תזמון חימום, ורשימת חנויות לציוד. עיצוב שקיעה רכה של שנות ה-70 עם מצב לילה, מותאם לטלפון ובעברית.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Sedgwick+Ave+Display&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f6e3cf,#231b1f);--raise:light-dark(#f1dcc4,#2f2429);--ink:light-dark(#3b1a0c,#f3e9df);--muted:light-dark(#6f4a33,#c9b8ad);--line:light-dark(#e0bfa0,#4a3a40);--acc:light-dark(#8f2f12,#e3b448);--on:light-dark(#ffe6cc,#231b1f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -35,11 +35,12 @@ h1{justify-content:center!important;font-size:24px;min-height:40px}
 #lang{position:absolute;left:12px;top:12px}
 .stripes{display:flex;width:180px;height:7px;border-radius:4px;overflow:hidden;margin:0 auto 4px}
 .stripes i{flex:1}.stripes i:nth-child(1){background:#3f6f8a}.stripes i:nth-child(2){background:#7a8f2a}.stripes i:nth-child(3){background:#c9781a}.stripes i:nth-child(4){background:#a8471c}
+#ttl{font-family:"Sedgwick Ave Display",Fredoka,sans-serif;font-weight:400;font-size:34px;line-height:1}
 </style>
 </head>
 <body>
 <header>
-  <h1><span id="ttl">ערכת הטמפסט</span></h1><button type="button" id="lang" class="lang">EN</button><div class="stripes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <h1><span id="ttl" dir="ltr">Tempest Kit</span></h1><button type="button" id="lang" class="lang">EN</button><div class="stripes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <nav id="tabs" aria-label="כלים">
     <button type="button" data-t="calc">מחשבון</button>
     <button type="button" data-t="game">משחק חימום</button>
@@ -60,7 +61,7 @@ h1{justify-content:center!important;font-size:24px;min-height:40px}
   if(!TX[L]) L="he";
   function applyLang(){
     const t=TX[L]; document.documentElement.lang=L; document.documentElement.dir=t.dir; document.title=t.ttl;
-    $("ttl").textContent=t.ttl; $("lang").textContent=t.lang; $("credit").textContent=t.credit;
+     $("lang").textContent=t.lang; $("credit").textContent=t.credit;
     $("lang").setAttribute("aria-label",L==="he"?"English":"עברית");
     document.querySelectorAll("#tabs button").forEach((b,i)=>b.textContent=t.tabs[i]);
     for(const k in F) F[k].remove(); F={}; show(cur);
