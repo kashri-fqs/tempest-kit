@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>סימולטור טמפסט</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<style>
+
+/* Same family as the Tempest 2 Induction Calculator: day = שקיעה 70s, night = סטלה, heat zones z0..z5 */
+:root{
+  --bg:#efa66a;--surface:#f7c995;--raise:#f2b57c;--fg:#3b1a0c;--muted:#6f3a1d;--line:#c97a44;
+  --accent:#8f2f12;--accent-soft:rgba(143,47,18,.13);--on-accent:#ffe6cc;
+  --z0:#3f6b78;--z1:#5f7a22;--z2:#9a7400;--z3:#b45309;--z4:#a8361a;--z5:#7f1d2a;
+  --metal:#8a6a55;--metal2:#c8a283;--glass:rgba(255,255,255,.35);--coilOff:#5b3a28;--heater:#3b2418;
+  --font:"Fredoka","Assistant",system-ui,sans-serif;
+  --r:28px;--r-sm:18px;--shadow:0 10px 24px rgba(110,40,10,.18);--grain:.08;--lava:.28;
+  --t1:.2s;--t2:.4s;--ease:cubic-bezier(.3,.7,.3,1);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#231b1f;--surface:#2f2429;--raise:#3a2e33;--fg:#f3e9df;--muted:#cdbcb1;--line:#4a3a40;
+  --accent:#e3b448;--accent-soft:rgba(227,180,72,.15);--on-accent:#2a1e08;
+  --z0:#8aa3b8;--z1:#9cb98a;--z2:#c5c46a;--z3:#e3b448;--z4:#d9784a;--z5:#c9505e;
+  --metal:#7d6a60;--metal2:#b9a497;--glass:rgba(255,255,255,.14);--coilOff:#4a3a40;--heater:#17110f;
+  --shadow:5px 6px 0 #4a3a40;--lava:.15;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#231b1f;--surface:#2f2429;--raise:#3a2e33;--fg:#f3e9df;--muted:#cdbcb1;--line:#4a3a40;
+  --accent:#e3b448;--accent-soft:rgba(227,180,72,.15);--on-accent:#2a1e08;
+  --z0:#8aa3b8;--z1:#9cb98a;--z2:#c5c46a;--z3:#e3b448;--z4:#d9784a;--z5:#c9505e;
+  --metal:#7d6a60;--metal2:#b9a497;--glass:rgba(255,255,255,.14);--coilOff:#4a3a40;--heater:#17110f;
+  --shadow:5px 6px 0 #4a3a40;--lava:.15;color-scheme:dark}
+
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:17px;line-height:1.55;min-height:100dvh;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:30;opacity:var(--grain);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.lava{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.lava i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(70px);opacity:var(--lava);animation:drift 40s ease-in-out infinite alternate}
+.lava i:nth-child(1){background:var(--z3);top:-22vmax;inset-inline-start:-15vmax}
+.lava i:nth-child(2){background:var(--z4);top:45vh;inset-inline-end:-25vmax;animation-duration:48s;animation-delay:-12s}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(8vmax,6vmax) scale(1.15)}100%{transform:translate(-6vmax,10vmax) scale(.9)}}
+
+.wrap{max-width:560px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:14px;min-height:100dvh}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font-weight:700;font-size:24px;margin:0;line-height:1.1}
+.k{font-size:15px;color:var(--muted)}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+button{font-family:var(--font);color:inherit;cursor:pointer}
+.card{background:var(--surface);border:2px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.pill{border:2px solid var(--line);background:var(--raise);border-radius:999px;padding:4px 12px;font-size:14px;min-height:36px}
+
+/* intro */
+.intro h2{font-size:30px;margin:0 0 6px;line-height:1.15}
+.intro p{margin:0 0 10px;font-size:18px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 16px}
+.steps div{background:var(--raise);border-radius:var(--r-sm);padding:10px 8px;text-align:center;font-weight:600;font-size:16px;line-height:1.3}
+.steps b{display:block;font-size:26px;color:var(--accent)}
+.big{width:100%;min-height:60px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:22px;font-weight:700}
+.best{text-align:center;margin-top:10px}
+
+/* game */
+.hudbar{display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.dots{display:flex;gap:6px}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);background:transparent}
+.dots i.done{background:var(--accent);border-color:var(--accent)}
+.dots i.now{border-color:var(--accent)}
+.scen{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.scen span{background:var(--raise);border:2px solid var(--line);border-radius:999px;padding:3px 12px;font-size:16px;font-weight:600}
+.scen span.hot{border-color:var(--z4)}
+.stage{position:relative;padding:6px}
+.stage svg{display:block;width:100%;height:auto;max-height:46dvh}
+.timer{position:absolute;top:12px;inset-inline-start:16px;font-size:44px;font-weight:700;line-height:1}
+.timer small{display:block;font-size:14px;font-weight:500;color:var(--muted)}
+.pop{position:absolute;top:30%;inset-inline-end:14px;background:var(--accent);color:var(--on-accent);font-weight:700;border-radius:999px;padding:6px 16px;font-size:20px;opacity:0;transform:scale(.5) rotate(-6deg);transition:opacity .15s,transform .2s var(--ease)}
+.pop.on{opacity:1;transform:scale(1) rotate(-6deg)}
+.hold{position:relative;width:100%;min-height:84px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:24px;font-weight:700;touch-action:none;overflow:hidden;box-shadow:var(--shadow)}
+.hold.on{transform:scale(.97)}
+.hold small{display:block;font-size:15px;font-weight:500;opacity:.85}
+.hint{text-align:center;font-size:15px;color:var(--muted);min-height:24px}
+
+/* result */
+.res h2{font-size:28px;margin:0;line-height:1.15}
+.score{font-size:54px;font-weight:700;line-height:1;color:var(--accent)}
+.rhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.meter{position:relative;height:26px;border-radius:999px;margin:34px 0 6px;background:linear-gradient(to left,var(--z0) 0 34%,var(--z1) 34% 46%,var(--z2) 46% 53%,var(--z3) 53% 63%,var(--z4) 63% 71%,var(--z5) 71% 100%)}
+.meter .mark{position:absolute;top:-8px;width:6px;height:42px;border-radius:3px;background:var(--fg);transform:translateX(50%);transition:right .6s var(--ease)}
+.meter .mark::after{content:"אתה";position:absolute;top:-24px;left:50%;transform:translateX(-50%);font-size:14px;font-weight:700;white-space:nowrap;direction:rtl}
+.scale{position:relative;height:22px;font-size:14px;color:var(--muted);margin-bottom:8px}.scale span{position:absolute;transform:translateX(50%);white-space:nowrap}
+.tip{background:var(--accent-soft);border-radius:var(--r-sm);padding:12px 14px;margin-top:6px}
+.tip b{display:block}
+.avb{display:flex;align-items:center;gap:10px;margin-top:10px}
+.avb span.sw{width:30px;height:30px;border-radius:9px;border:2px solid var(--line);flex:0 0 auto}
+
+/* final */
+.final{text-align:center}
+.final .rank{font-size:34px;font-weight:700;margin:4px 0}
+.final .total{font-size:64px;font-weight:700;color:var(--accent);line-height:1}
+.rounds{display:flex;justify-content:center;gap:6px;margin:12px 0}
+.rounds span{background:var(--raise);border-radius:12px;padding:4px 10px;font-weight:600}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.ghost{min-height:52px;border:2px solid var(--accent);background:transparent;color:var(--accent);border-radius:999px;font-size:18px;font-weight:600}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;transition:opacity .2s;z-index:40}
+.toast.on{opacity:1}
+
+details.card summary{font-weight:600;font-size:19px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:36px}
+details.card summary::after{content:"+";font-size:26px}
+details[open].card summary::after{content:"–"}
+.rules{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;user-select:text;-webkit-user-select:text}
+.rules li{background:var(--raise);border-radius:var(--r-sm);padding:10px 12px}
+.rules b{display:block}
+.foot{font-size:14px;color:var(--muted);text-align:center}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.lava i{animation:none}}
+</style>
+</head>
+<body>
+<div class="lava" aria-hidden="true"><i></i><i></i></div>
+<div class="wrap">
+  <div class="top">
+    <h1>סימולטור טמפסט</h1>
+    <div style="display:flex;gap:6px">
+      <button class="pill" id="sound" aria-pressed="true">צליל: כן</button>
+      <button class="pill" id="theme">תצוגה: אוטו</button>
+    </div>
+  </div>
+
+  <!-- INTRO -->
+  <section class="card intro" id="intro">
+    <h2>תצליח לחמם בפעם אחת?</h2>
+    <p>5 סבבים. בכל סבב ציוד אחר. מחזיקים את הכפתור כדי לחמם, ועוזבים בדיוק ברגע הנכון.</p>
+    <div class="steps">
+      <div><b>1</b>מחזיקים</div>
+      <div><b>2</b>מקשיבים לקליקים</div>
+      <div><b>3</b>עוזבים</div>
+    </div>
+    <button class="big" id="start">יאללה, מתחילים</button>
+    <div class="best k" id="bestTxt"></div>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" hidden style="display:flex;flex-direction:column;gap:12px">
+    <div class="card" style="padding:12px 16px">
+      <div class="hudbar"><span id="roundTxt">סבב 1 מתוך 5</span><span class="dots" id="dots"></span></div>
+      <div class="scen" id="scen"></div>
+    </div>
+    <div class="card stage">
+      <div class="timer"><span class="ltr" id="timer">0s</span><small id="timerSub">שניות חימום</small></div>
+      <div class="pop" id="pop">קליק!</div>
+      <svg viewBox="0 0 300 310" role="img" aria-label="טמפסט 2 בתוך מחמם אינדוקציה">
+        <defs><radialGradient id="glow"><stop offset="0" stop-color="#ffcf6b" stop-opacity=".95"/><stop offset="1" stop-color="#ff7a2a" stop-opacity="0"/></radialGradient></defs>
+        <g id="vapor" opacity="0" fill="var(--glass)">
+          <circle id="p1" cx="150" cy="44" r="14"/><circle id="p2" cx="136" cy="26" r="11"/><circle id="p3" cx="164" cy="16" r="13"/>
+        </g>
+        <path d="M86 214 h128 a14 14 0 0 1 14 14 v58 a14 14 0 0 1 -14 14 h-128 a14 14 0 0 1 -14 -14 v-58 a14 14 0 0 1 14 -14z" fill="var(--heater)" stroke="var(--fg)" stroke-width="2.5"/>
+        <g id="tempest"><g transform="translate(0 34)">
+          <rect x="140" y="30" width="20" height="100" rx="9" fill="var(--glass)" stroke="var(--fg)" stroke-width="2.5"/>
+          <rect x="124" y="126" width="52" height="42" rx="12" fill="var(--metal2)" stroke="var(--fg)" stroke-width="2.5"/>
+          <g id="herb"><circle cx="137" cy="147" r="5.5"/><circle cx="150" cy="142" r="5.5"/><circle cx="163" cy="147" r="5.5"/><circle cx="143" cy="157" r="5.5"/><circle cx="157" cy="157" r="5.5"/></g>
+          <rect x="128" y="166" width="44" height="58" rx="10" fill="var(--metal)" stroke="var(--fg)" stroke-width="2.5"/>
+          <rect x="134" y="172" width="32" height="44" rx="8" fill="var(--heater)" opacity=".55"/>
+          <g id="balls"><circle cx="143" cy="182" r="6"/><circle cx="157" cy="182" r="6"/><circle cx="150" cy="194" r="6"/><circle cx="143" cy="206" r="6"/><circle cx="157" cy="206" r="6"/></g>
+          <circle id="ballGlow" cx="150" cy="194" r="44" fill="url(#glow)" opacity="0"/>
+        </g></g>
+        <g id="coil" fill="none" stroke-width="5" stroke-linecap="round" opacity=".9">
+          <path d="M112 222 q38 10 76 0"/><path d="M112 234 q38 10 76 0"/><path d="M112 246 q38 10 76 0"/><path d="M112 258 q38 10 76 0"/>
+        </g>
+        <text id="heaterLabel" x="150" y="290" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="15" fill="#f3e9df">YLL 3</text>
+      </svg>
+    </div>
+    <button class="hold" id="hold">החזק כדי לחמם<small>עוזבים כשמרגישים שזה הרגע</small></button>
+    <div class="hint" id="hint"></div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="card res" id="res" hidden aria-live="polite">
+    <div class="rhead"><div><h2 id="rTitle"></h2><div class="k" id="rSub"></div></div><div class="score ltr" id="rScore"></div></div>
+    <div class="meter" aria-hidden="true"><span class="mark" id="mark"></span></div>
+    <div class="scale"><span style="right:17%">קר</span><span style="right:40%">דליל</span><span style="right:57%;font-weight:700;color:var(--fg)">בול</span><span style="right:68%">חם</span><span style="right:86%">שרוף</span></div>
+    <div class="tip"><b id="tipTitle"></b><span id="tipText"></span></div>
+    <div class="avb"><span class="sw" id="avbSw"></span><span id="avbTxt"></span></div>
+    <button class="big" id="next" style="margin-top:14px">לסבב הבא</button>
+  </section>
+
+  <!-- FINAL -->
+  <section class="card final" id="final" hidden>
+    <div class="k">התוצאה שלך</div>
+    <div class="total ltr" id="fTotal"></div>
+    <div class="k">מתוך 500</div>
+    <div class="rank" id="fRank"></div>
+    <div id="fLine"></div>
+    <div class="rounds" id="fRounds"></div>
+    <div class="k" id="fBest"></div>
+    <div class="row2">
+      <button class="ghost" id="copy">להעתיק לקבוצה</button>
+      <button class="big" id="again" style="min-height:52px;font-size:18px">עוד משחק</button>
+    </div>
+  </section>
+
+  <details class="card">
+    <summary>מה הקבוצה חוזרת עליו</summary>
+    <ul class="rules">
+      <li><b>הערך הכי נפוץ ב-YLL 3</b>100W ל-25 עד 30 שניות בכיפה קרה. בסיבוב שני, כשהכיפה חמה, מספיקות בערך 16 עד 22 שניות.</li>
+      <li><b>הספק נמוך וזמן ארוך = טעם</b>70 עד 80W לאורך זמן מחמם יותר אחיד. 100W מהיר, אבל קצת על חשבון הטעם.</li>
+      <li><b>הכיפה ממשיכה להתחמם</b>גם אחרי שהחימום נגמר הכיפה ממשיכה לעלות קצת. לכן עוזבים רגע לפני.</li>
+      <li><b>קודם עומק, אחר כך הספק</b>אם לא מספק, מעמיקים את הטמפסט במחמם, ורק אחר כך מעלים הספק או זמן.</li>
+      <li><b>לחמם בפעם אחת</b>אם מגיעים לטעם שרוף מהר, מרימים את הטמפסט כמה מ"מ במחמם.</li>
+      <li><b>רק הכיפה בתוך הסליל</b>לא להכניס את אזור הפרח לתוך המחמם. רבים גם מרימים את הזכוכית כ-2 מ"מ.</li>
+      <li><b>ממשיכים למשוך אחרי הקליק</b>אחרי הקליק ממשיכים לשאוף עוד כ-5 עד 10 שניות.</li>
+      <li><b>סוללות</b>סוללות חלשות או ישנות נותנות פחות כוח. ב-Wand עם סוללה לא מלאה מעלים את הערך בערך ב-5 עד 10.</li>
+    </ul>
+  </details>
+  <div class="foot">משחק, לא מדידה. בנוי מהערכים שחוזרים בקהילת האידוי, 2025–2026. כל טמפסט, כיפה וכדוריות מתנהגים קצת אחרת.</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const root=document.documentElement;
+  const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+  // theme
+  const TH=['auto','light','dark'], THN={auto:'אוטו',light:'יום',dark:'לילה'};
+  let th=store.get('tsimTheme')||'auto';
+  function applyTheme(){ if(th==='auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme',th); $('theme').textContent='תצוגה: '+THN[th]; }
+  $('theme').onclick=()=>{th=TH[(TH.indexOf(th)+1)%3]; store.set('tsimTheme',th); applyTheme();};
+  applyTheme();
+
+  // sound
+  let soundOn=store.get('tsimSound')!=='0', ac=null;
+  function setSoundBtn(){$('sound').textContent='צליל: '+(soundOn?'כן':'לא'); $('sound').setAttribute('aria-pressed',soundOn);}
+  $('sound').onclick=()=>{soundOn=!soundOn; store.set('tsimSound',soundOn?'1':'0'); setSoundBtn();};
+  setSoundBtn();
+  function ensureAudio(){ if(!soundOn) return null; try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==='suspended') ac.resume(); }catch(e){ac=null} return ac; }
+  function tick(freq,dur,vol){ const a=ensureAudio(); if(!a) return; const o=a.createOscillator(), g=a.createGain(); o.type='square'; o.frequency.value=freq; g.gain.setValueAtTime(vol||.12,a.currentTime); g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+(dur||.05)); o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime+(dur||.05)+.02); }
+  let hum=null;
+  function humStart(){ const a=ensureAudio(); if(!a) return; const o=a.createOscillator(), g=a.createGain(); o.type='sine'; o.frequency.value=110; g.gain.value=.035; o.connect(g).connect(a.destination); o.start(); hum={o,g}; }
+  function humSet(h){ if(hum) hum.o.frequency.value=110+h*90; }
+  function humStop(){ if(hum){ try{hum.o.stop()}catch(e){} hum=null; } }
+  function buzz(ms){ try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){} }
+
+  // ---------- model (same calibration as the calculator notes) ----------
+  // n = 1 is the sweet spot. YLL: n per sim second = (W-30)*depth*round*batt/2000 -> 100W/28s ≈ 1, 75W/40s ≈ .9, 100W/37s burns.
+  const POOL=[
+    {h:'yll',w:100,label:'YLL 3 · 100W',tag:'הכי נפוץ'},
+    {h:'yll',w:85,label:'YLL 3 · 85W'},
+    {h:'yll',w:75,label:'YLL 3 · 75W',tag:'לטעם'},
+    {h:'wand',label:'Wand · 275'},
+  ];
+  const SPEED=6; // sim seconds per real second
+  const CARRY=0.05; // the cap keeps heating a little after release
+  function makeRound(i){
+    const g=POOL[i===0?0:Math.floor(Math.random()*POOL.length)];
+    const r={...g, depth:1, round:'cold', batt:1};
+    if(i>0){ // later rounds add one or two twists
+      const tw=['hot','deep','high','batt'].sort(()=>Math.random()-.5).slice(0, i<3?1:2);
+      tw.forEach(t=>{ if(t==='hot') r.round='hot'; if(t==='deep'&&r.depth===1) r.depth=1.15; if(t==='high'&&r.depth===1) r.depth=0.85; if(t==='batt') r.batt=0.9; });
+    }
+    const roundF=r.round==='hot'?(r.h==='yll'?1.3:1.15):1;
+    const base=r.h==='yll'?(r.w-30)/2000:1/42;
+    r.rate=base*r.depth*roundF*r.batt; // n per sim second
+    r.jitter=0.94+Math.random()*0.12; // every set is a bit different
+    r.rate*=r.jitter;
+    return r;
+  }
+  function chips(r){
+    const c=[[r.label,false]];
+    c.push([r.round==='hot'?'כיפה חמה, סיבוב שני':'כיפה קרה',r.round==='hot']);
+    if(r.depth===1.15) c.push(['עמוק במחמם',true]);
+    if(r.depth===0.85) c.push(['גבוה במחמם',true]);
+    if(r.batt<1) c.push(['סוללות חלשות',true]);
+    return c;
+  }
+  function zone(n){
+    if(n<0.62) return {z:0,title:'אין אדים',sub:'אפילו לא היה קליק.'};
+    if(n<0.85) return {z:1,title:'דליל',sub:'היה קליק, אבל הפרח נשאר ירוק.'};
+    if(n<0.97) return {z:2,title:'כמעט',sub:'עדין וטעים, אבל נשאר עוד בפרח.'};
+    if(n<1.15) return {z:3,title:'בול!',sub:'חימום אחד מלא. אדים סמיכים וטעם טוב.'};
+    if(n<1.28) return {z:4,title:'חם מדי',sub:'סמיך אבל מגרד בגרון.'};
+    return {z:5,title:'נשרף',sub:'טעם שרוף. הפרח הלך לפחם.'};
+  }
+  const AVB=[['#6f9a3a','הפרח כמעט ירוק.'],['#8faa4e','ירוק בהיר, נשאר עוד הרבה.'],['#b39a52','זהוב, סשן עדין.'],['#8a6236','חום בינוני, מיצוי טוב.'],['#5a3a1e','חום כהה, סשן כבד.'],['#2b1a10','שחור. נשרף.']];
+  function scoreOf(n){ return Math.max(0,Math.round(100-Math.abs(n-1.06)*420)); }
+  function tipFor(r,n,simS){
+    const early=n<0.97, late=n>=1.15;
+    if(!early && !late){
+      if(r.h==='yll'&&r.w<=80) return ['מושלם','הספק נמוך וזמן ארוך נותן חימום אחיד וטעם עשיר יותר. זה מה שהרבה בקבוצה עושים כשהם רוצים טעם.'];
+      return ['ככה עושים את זה','עזבת ב-'+simS+' שניות. אחרי הקליק ממשיכים לשאוף עוד 5 עד 10 שניות.'];
+    }
+    if(r.round==='hot') return [early?'עזבת מוקדם':'הכיפה כבר הייתה חמה','בסיבוב שני הכיפה חמה ומתחממת מהר יותר. ב-YLL 3 על 100W מספיקות בערך 16 עד 22 שניות במקום 28.'];
+    if(r.depth===1.15&&late) return ['עמוק = חם יותר','עמוק במחמם מתחמם מהר יותר. אם מגיעים לשרוף מהר, מרימים את הטמפסט כמה מ"מ.'];
+    if(r.depth===0.85&&early) return ['גבוה = חלש יותר','כשהטמפסט גבוה במחמם, החום חלש יותר. הקבוצה אומרת: קודם להעמיק, ורק אחר כך להוסיף זמן או הספק.'];
+    if(r.batt<1&&early) return ['סוללות חלשות','סוללות חלשות או ישנות נותנות פחות כוח, ולכן החימום לוקח יותר זמן.'];
+    if(late) return ['הכיפה ממשיכה להתחמם','גם אחרי שעוזבים, הכיפה ממשיכה לעלות קצת. לכן עוזבים רגע לפני שזה מרגיש מוכן.'];
+    return ['עזבת מוקדם','הקליק השני הוא סימן שכמעט הגעת. ממשיכים עוד כמה שניות אחריו.'];
+  }
+
+  // ---------- drawing ----------
+  const balls=[...document.querySelectorAll('#balls circle')], herb=[...document.querySelectorAll('#herb circle')], coil=[...document.querySelectorAll('#coil path')];
+  function mix(a,b,t){t=Math.max(0,Math.min(1,t));const pa=a.match(/\w\w/g).map(h=>parseInt(h,16)),pb=b.match(/\w\w/g).map(h=>parseInt(h,16));return '#'+pa.map((v,i)=>Math.round(v+(pb[i]-v)*t).toString(16).padStart(2,'0')).join('');}
+  function paint(h,heating,now){
+    const bc = h<0.6? mix('d9d2c8','e8a26a',h/0.6) : mix('e8a26a','ff5a1f',(h-0.6)/0.7);
+    balls.forEach(c=>c.setAttribute('fill',bc));
+    $('ballGlow').setAttribute('opacity',Math.max(0,Math.min(1,(h-0.5)*1.4)).toFixed(2));
+    const hc = h<0.85? mix('5f8a2e','8faa4e',h/0.85) : h<1.15? mix('8faa4e','8a6236',(h-0.85)/0.3) : mix('8a6236','1e120b',(h-1.15)/0.3);
+    herb.forEach(c=>c.setAttribute('fill',hc));
+    const pulse=heating?(0.65+0.35*Math.sin((now||0)/110)):1;
+    coil.forEach(p=>{p.style.stroke=heating?'#ff8a3a':'var(--coilOff)'; p.style.opacity=pulse.toFixed(2);});
+    const v=Math.max(0,Math.min(0.95,(h-0.6)*1.4));
+    $('vapor').setAttribute('opacity',v.toFixed(2));
+    const t=(now||0)/600; ['p1','p2','p3'].forEach((id,i)=>$(id).setAttribute('transform','translate(0 '+(-((t+i*.33)%1)*14).toFixed(1)+')'));
+  }
+  function setTempest(r){
+    const dy={0.85:-14,1:0,1.15:12}[r.depth];
+    $('tempest').setAttribute('transform','translate(0 '+dy+')');
+    $('heaterLabel').textContent=r.h==='yll'?'YLL 3':'Wand';
+  }
+  function pop(t){const p=$('pop'); p.textContent=t; p.classList.add('on'); setTimeout(()=>p.classList.remove('on'),650);}
+  function toast(t){const e=$('toast'); e.textContent=t; e.classList.add('on'); setTimeout(()=>e.classList.remove('on'),1800);}
+
+  // ---------- game flow ----------
+  const ROUNDS=5;
+  let idx=0, cur=null, scores=[], state='idle', heat=0, simS=0, last=0, clicks=0, raf=0;
+  const best=()=>Number(store.get('tsimBest')||0);
+  function showBest(){ const b=best(); $('bestTxt').textContent=b?('השיא שלך: '+b+' מתוך 500'):''; }
+  showBest(); paint(0,false,0);
+
+  function renderDots(){ $('dots').innerHTML=Array.from({length:ROUNDS},(_,i)=>'<i class="'+(i<idx?'done':i===idx?'now':'')+'"></i>').join(''); }
+  function startGame(){ idx=0; scores=[]; $('intro').hidden=true; $('final').hidden=true; $('game').hidden=false; newRound(); window.scrollTo({top:0}); }
+  function newRound(){
+    cur=makeRound(idx); heat=0; simS=0; clicks=0; state='ready';
+    $('res').hidden=true; $('game').hidden=false;
+    $('roundTxt').textContent='סבב '+(idx+1)+' מתוך '+ROUNDS; renderDots();
+    $('scen').innerHTML=chips(cur).map(c=>'<span class="'+(c[1]?'hot':'')+'"><bdi>'+c[0]+'</bdi></span>').join('');
+    $('timer').textContent='0s'; $('timerSub').textContent=cur.h==='yll'?'שניות חימום':'שניות, המחמם עובד';
+    $('hint').textContent=idx===0?'טיפ: בדרך כלל יש קליק, ואחריו קליק שני. הבול קצת אחרי השני.':'הציוד השתנה. שים לב לתגיות למעלה.';
+    $('hold').hidden=false; $('hold').disabled=false;
+    setTempest(cur); paint(0,false,0);
+  }
+  function loop(now){
+    if(state!=='heating') return;
+    const dt=Math.min(0.05,(now-last)/1000); last=now;
+    simS+=dt*SPEED; heat+=dt*SPEED*cur.rate;
+    $('timer').textContent=Math.floor(simS)+'s';
+    paint(heat,true,now); humSet(heat);
+    if(clicks===0&&heat>=0.62){clicks=1;pop('קליק!');tick(1800,.04,.18);buzz(30);}
+    if(clicks===1&&heat>=0.8){clicks=2;pop('קליק שני');tick(2000,.04,.18);setTimeout(()=>tick(2000,.04,.18),90);buzz([30,40,30]);}
+    if(heat>=1.5){ release(); return; } // fully burnt, auto-stop
+    raf=requestAnimationFrame(loop);
+  }
+  function press(e){
+    if(state!=='ready') return; e.preventDefault();
+    state='heating'; $('hold').classList.add('on'); $('hold').firstChild.textContent='מחמם… עוזבים בזמן';
+    $('hint').textContent=''; ensureAudio(); humStart(); last=performance.now(); raf=requestAnimationFrame(loop);
+  }
+  function release(){
+    if(state!=='heating') return;
+    state='done'; cancelAnimationFrame(raf); humStop(); $('hold').classList.remove('on'); $('hold').firstChild.textContent='החזק כדי לחמם';
+    $('hold').disabled=true;
+    // carry-over: the cap keeps climbing for a moment
+    const from=heat, to=heat+CARRY, t0=performance.now();
+    (function settle(now){ const p=Math.min(1,(now-t0)/600); paint(from+(to-from)*p,false,now); if(p<1) requestAnimationFrame(settle); else finishRound(to); })(t0);
+  }
+  function finishRound(n){
+    const zn=zone(n), sc=scoreOf(n); scores.push(sc);
+    const col=getComputedStyle(root).getPropertyValue('--z'+zn.z).trim();
+    $('res').style.borderColor=col;
+    $('rTitle').textContent=zn.title; $('rSub').textContent=zn.sub;
+    $('rScore').textContent='+'+sc;
+    const pos=Math.max(2,Math.min(98,(n/1.8)*100));
+    $('mark').style.right='0%'; requestAnimationFrame(()=>requestAnimationFrame(()=>{$('mark').style.right=pos+'%';}));
+    const tp=tipFor(cur,n,Math.floor(simS)); $('tipTitle').textContent=tp[0]; $('tipText').textContent=tp[1];
+    const a=AVB[zn.z]; $('avbSw').style.background=a[0]; $('avbTxt').textContent='צבע ה-AVB: '+a[1];
+    $('next').textContent=idx+1<ROUNDS?'לסבב הבא':'לתוצאה הסופית';
+    if(zn.z===3){ tick(1300,.08,.12); setTimeout(()=>tick(1700,.12,.12),110); }
+    $('hold').hidden=true; $('res').hidden=false;
+    $('res').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function finalScreen(){
+    const total=scores.reduce((a,b)=>a+b,0), prev=best();
+    if(total>prev) store.set('tsimBest',String(total));
+    const R=[[150,'שורף פרחים','קורה לכולם. הסבב הבא יהיה טוב יותר.'],[280,'בדרך לשם','כבר מרגישים את הקליקים.'],[380,'יודע לחמם','רוב הסשנים שלך היו טובים.'],[450,'קליק מאסטר','חימום אחד, כל פעם.'],[501,'אגדת הקבוצה','אין מה להוסיף.']];
+    const rk=R.find(x=>total<x[0]);
+    $('fTotal').textContent=total; $('fRank').textContent=rk[1]; $('fLine').textContent=rk[2];
+    $('fRounds').innerHTML=scores.map(s=>'<span class="ltr">'+s+'</span>').join('');
+    $('fBest').textContent= total>prev ? 'שיא חדש!' : ('השיא שלך: '+prev);
+    $('game').hidden=true; $('res').hidden=true; $('final').hidden=false;
+    window.scrollTo({top:0,behavior:'smooth'});
+    lastShare='סימולטור טמפסט: '+total+'/500, "'+rk[1]+'". מי מצליח יותר?';
+  }
+  let lastShare='';
+  function copyText(t){
+    let ok=false; try{const ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); ok=document.execCommand('copy'); ta.remove();}catch(e){}
+    try{navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>{},()=>{});ok=true;}catch(e){}
+    toast(ok?'הועתק. אפשר להדביק בטלגרם':'לא הצליח להעתיק');
+  }
+
+  $('start').onclick=startGame;
+  $('again').onclick=startGame;
+  $('copy').onclick=()=>copyText(lastShare);
+  $('next').onclick=()=>{ idx++; if(idx<ROUNDS){ newRound(); window.scrollTo({top:0,behavior:'smooth'}); } else finalScreen(); };
+  const hb=$('hold');
+  hb.addEventListener('pointerdown',press);
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>hb.addEventListener(ev,release));
+  hb.addEventListener('contextmenu',e=>e.preventDefault());
+  // keyboard: hold space / enter
+  hb.addEventListener('keydown',e=>{ if((e.key===' '||e.key==='Enter')&&!e.repeat) press(e); });
+  hb.addEventListener('keyup',e=>{ if(e.key===' '||e.key==='Enter') release(); });
+})();
+</script>
+</body>
+</html>

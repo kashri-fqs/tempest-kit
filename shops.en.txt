@@ -1,0 +1,544 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html dir="ltr" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Where to buy gear</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<style>
+/* Family: same tokens as the induction calculator. Night = Stella, day = 70s sunset. */
+:root{
+  --bg:#efa66a;--surface:#f7c995;--raise:#f2b57c;--fg:#3b1a0c;--muted:#6f3a1d;--line:#c97a44;
+  --accent:#8f2f12;--accent-soft:rgba(143,47,18,.13);--on-accent:#ffe6cc;
+  --z0:#3f6b78;--z1:#5f7a22;--z2:#9a7400;--z3:#b45309;--z4:#a8361a;--z5:#7f1d2a;
+  --font:"Fredoka","Assistant",system-ui,sans-serif;
+  --r:28px;--r-sm:18px;--shadow:0 10px 24px rgba(110,40,10,.18);--grain:.08;--lava:.28;
+  --t1:.2s;--t2:.4s;--ease:cubic-bezier(.3,.7,.3,1);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#231b1f;--surface:#2f2429;--raise:#3a2e33;--fg:#f3e9df;--muted:#cdbcb1;--line:#4a3a40;
+  --accent:#e3b448;--accent-soft:rgba(227,180,72,.15);--on-accent:#2a1e08;
+  --z0:#8aa3b8;--z1:#9cb98a;--z2:#c5c46a;--z3:#e3b448;--z4:#d9784a;--z5:#c9505e;
+  --shadow:5px 6px 0 #4a3a40;--lava:.15;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#231b1f;--surface:#2f2429;--raise:#3a2e33;--fg:#f3e9df;--muted:#cdbcb1;--line:#4a3a40;
+  --accent:#e3b448;--accent-soft:rgba(227,180,72,.15);--on-accent:#2a1e08;
+  --z0:#8aa3b8;--z1:#9cb98a;--z2:#c5c46a;--z3:#e3b448;--z4:#d9784a;--z5:#c9505e;
+  --shadow:5px 6px 0 #4a3a40;--lava:.15;color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-padding-top:150px}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:17px;line-height:1.55;min-height:100dvh}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:30;opacity:var(--grain);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.lava{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.lava i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(70px);opacity:var(--lava);animation:drift 40s ease-in-out infinite alternate}
+.lava i:nth-child(1){background:var(--z3);top:-22vmax;inset-inline-start:-15vmax}
+.lava i:nth-child(2){background:var(--z4);top:45vh;inset-inline-end:-25vmax;animation-duration:48s;animation-delay:-12s}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(8vmax,6vmax) scale(1.15)}100%{transform:translate(-6vmax,10vmax) scale(.9)}}
+.band{display:block;width:100%;height:40px}
+
+.wrap{max-width:620px;margin:0 auto;padding-block:6px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+h1{font-weight:700;font-size:30px;margin:0;line-height:1.1}
+h2{font-weight:600;font-size:23px;margin:0}
+h3{font-weight:600;font-size:19px;margin:0}
+p{margin:0}
+.k{font-size:14px;color:var(--muted)}
+.ltr{direction:ltr;unicode-bidi:isolate}
+button,input{font-family:var(--font);color:inherit}
+a{color:inherit}
+.ghost{flex:none;min-height:44px;padding:6px 14px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--fg) 25%,transparent);background:transparent;font-size:15px;cursor:pointer}
+.intro{font-size:17px;color:var(--muted);max-width:44ch}
+.card{background:var(--surface);border:2px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);min-width:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+section{display:flex;flex-direction:column;gap:12px;min-width:0}
+.sechead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+
+/* top 3 */
+.top3{display:grid;gap:10px;counter-reset:t}
+.top3 button{all:unset;cursor:pointer;display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;background:var(--surface);border:2px solid var(--line);border-radius:var(--r-sm);padding:14px 16px;box-shadow:var(--shadow)}
+.top3 button::before{counter-increment:t;content:counter(t);width:40px;height:40px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-weight:700;font-size:20px}
+.top3 b{display:block;font-size:18px;font-weight:600;line-height:1.3}
+.top3 span{display:block;font-size:15px;color:var(--muted);margin-top:2px}
+.top3 em{font-style:normal;font-size:14px;font-weight:600;color:var(--accent);display:block;margin-top:6px}
+.top3 button:focus-visible{outline:2px solid var(--accent)}
+
+/* sticky filter */
+.bar{position:sticky;top:0;z-index:15;margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:10px max(16px,env(safe-area-inset-left,0px));background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:2px solid var(--line);display:grid;gap:8px}
+.search{display:flex;align-items:center;gap:8px;background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:0 6px 0 14px;min-height:48px}
+.search input{all:unset;flex:1;min-width:0;font-size:17px;padding-block:10px}
+.search input::placeholder{color:var(--muted);opacity:.8}
+.search button{min-width:40px;min-height:36px;border-radius:999px;border:0;background:var(--raise);cursor:pointer;font-size:15px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:40px;padding:4px 14px;border-radius:999px;border:2px solid var(--line);background:var(--raise);font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap}
+.chips button small{font-size:12px;color:var(--muted);margin-inline-start:4px}
+.chips button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.chips button[aria-pressed="true"] small{color:inherit;opacity:.75}
+.chips.flags button{border-style:dashed;background:transparent}
+.chips.flags button[aria-pressed="true"]{border-style:solid}
+#names{flex-wrap:wrap}
+.namepick{display:grid;gap:6px;background:var(--accent-soft);border:2px dashed var(--line);border-radius:var(--r-sm);padding:10px 12px}
+.status{font-size:14px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.status button{all:unset;cursor:pointer;color:var(--accent);font-weight:600}
+
+/* items */
+.cat{display:flex;flex-direction:column;gap:10px}
+.cathead{all:unset;box-sizing:border-box;cursor:pointer;position:sticky;top:var(--barH,150px);z-index:5;display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:58px;padding:10px 16px;border-radius:var(--r-sm);background:var(--raise);border:2px solid var(--line)}
+.cathead:focus-visible{outline:2px solid var(--accent)}
+.cathead>i{width:12px;height:12px;border-radius:50%;background:var(--accent)}
+.cathead .cn{display:grid;min-width:0}
+.cathead .cn b{font-weight:600;font-size:18px;line-height:1.25}
+.cathead .cn small{font-size:14px;color:var(--muted)}
+.cathead .pv{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl}
+.cat.open .cathead{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.cat.open .cathead .chev{transform:rotate(180deg)}
+.cats-acts{display:flex;justify-content:flex-end}
+.items{display:grid;gap:10px}
+.item{display:grid;gap:6px;background:var(--surface);border:2px solid var(--line);border-radius:var(--r-sm);padding:14px 16px;text-decoration:none;min-width:0;transition:transform var(--t1) var(--ease)}
+.item:active{transform:scale(.985)}
+.item.flash{box-shadow:0 0 0 3px var(--accent)}
+.row1{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.nm{font-weight:600;font-size:18px;line-height:1.3;min-width:0;overflow-wrap:anywhere}
+.tag{flex:none;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;white-space:nowrap}
+.tag.rec{background:var(--z1);color:var(--bg)}
+.tag.warn{background:var(--z5);color:#fff}
+.meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:15px;color:var(--muted);align-items:center}
+.meta .st{font-weight:600;color:var(--fg)}
+.meta .pr{font-weight:600;color:var(--accent)}
+.meta .il{font-size:12px;padding:1px 8px;border-radius:99px;background:var(--raise)}
+.note{font-size:16px;line-height:1.55}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.fresh{display:inline-flex;align-items:center;gap:6px}
+.fresh i{width:9px;height:9px;border-radius:50%}
+.fresh.f0 i{background:var(--z1)}
+.fresh.f1 i{background:var(--z3)}
+.fresh.f2 i{background:var(--z5)}
+.fresh.f2 b{color:var(--z5);font-weight:600}
+.go{font-weight:600;color:var(--accent);white-space:nowrap}
+.empty{background:var(--raise);border-radius:var(--r-sm);padding:16px;text-align:center;color:var(--muted)}
+
+/* stores */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--raise);border-radius:999px;padding:4px}
+.seg button{min-height:44px;border-radius:999px;border:0;background:transparent;font-size:16px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i,.store .rt i{width:10px;height:10px;border-radius:50%}
+.r0{background:var(--z1)}.r1{background:var(--z3)}.r2{background:var(--z5)}
+.stores{display:grid;gap:8px}
+.store{background:var(--surface);border:2px solid var(--line);border-inline-start:7px solid var(--rc);border-radius:var(--r-sm);min-width:0}
+.store>summary{list-style:none;display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;min-height:54px;padding:8px 14px;cursor:pointer}
+.store>summary::-webkit-details-marker{display:none}
+.store b{font-size:17px;font-weight:600;display:block;line-height:1.3}
+.store .rtx{font-size:13px;color:var(--muted)}
+.store .cnt{font-size:13px;color:var(--muted);white-space:nowrap}
+.store .chev,.cathead .chev{font-size:18px;color:var(--muted);transition:transform var(--t2) var(--ease)}
+.store[open] .chev{transform:rotate(180deg)}
+.store .sb{padding:0 14px 14px}
+.store p{font-size:15px;line-height:1.5}
+.store .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.store .acts a,.store .acts button{min-height:40px;padding:4px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--raise);font-size:14px;font-weight:500;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.store .acts .d{font-size:13px;color:var(--muted)}
+
+/* shipping */
+.tips{display:grid;gap:8px}
+.tips>div{display:grid;grid-template-columns:16px 1fr;gap:10px;background:var(--surface);border:2px solid var(--line);border-radius:var(--r-sm);padding:12px 14px}
+.tips>div>span{width:12px;height:12px;border-radius:50%;background:var(--accent);margin:.45em auto 0}
+.tips b{display:block;font-weight:600}
+.tips p{font-size:15px;color:var(--muted)}
+.times{display:grid;gap:6px;margin-top:4px}
+.time{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;font-size:14px}
+.time .tr{height:12px;border-radius:99px;background:var(--raise);position:relative;overflow:hidden;direction:ltr}
+.time .tr i{position:absolute;inset-block:0;border-radius:99px}
+
+/* mine */
+details.mine{background:var(--surface);border:2px dashed var(--line);border-radius:var(--r);padding:4px 16px}
+details.mine summary{cursor:pointer;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600;font-size:19px;list-style:none}
+details.mine summary::-webkit-details-marker{display:none}
+details.mine summary::after{content:"＋";font-size:20px;color:var(--muted)}
+details.mine[open] summary::after{content:"－"}
+.groups{display:grid;gap:14px;padding-bottom:14px}
+.grp b{display:block;font-weight:600;margin-bottom:6px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pills button{min-height:38px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--raise);font-size:14px;cursor:pointer;text-align:start;line-height:1.25}
+.pills button small{color:var(--muted)}
+.pills button.w{border-color:var(--z5)}
+
+.src{font-size:14px;color:var(--muted);border-top:2px solid var(--line);padding-top:14px;display:grid;gap:8px}
+.ask{background:var(--accent-soft);border-radius:var(--r-sm);padding:14px 16px;color:var(--fg);font-size:16px}
+.toast{position:fixed;inset-inline:0;bottom:calc(24px + env(safe-area-inset-bottom,0px));margin:auto;width:max-content;max-width:90vw;background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:500;z-index:40;opacity:0;transform:translateY(10px);transition:all var(--t2) var(--ease);pointer-events:none}
+.toast.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="lava" aria-hidden="true"><i></i><i></i></div>
+<svg class="band" id="band" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"></svg>
+
+<div class="wrap">
+  <header class="head">
+    <div style="display:grid;gap:8px">
+      
+      <h1 id="h1">Where to buy gear</h1>
+      
+      <p class="intro" id="intro"></p>
+    </div>
+    <button class="ghost" type="button" id="themeBtn">Auto</button>
+  </header>
+
+  <section aria-labelledby="h-top">
+    <h2 id="h-top">Most important to know</h2>
+    <div class="top3">
+      <button type="button" data-s="sollan" data-c="bat"><div><b>Batteries only from Sollan</b><span>Molicel P50B for the YLL 3 and P30B for the Wand. Don't buy batteries on AliExpress, many of them are fake.</span><em>Show Sollan batteries →</em></div></button>
+      <button type="button" data-s="yllvape"><div><b>YLL 3 from the official site</b><span>Ships from China, clears customs smoothly and arrives in about a week. Comes without batteries.</span><em>Show →</em></div></button>
+      <button type="button" data-s="azzwood"><div><b>Azzwood: PayPal only</b><span>Almost always clears customs. Pay with PayPal, not with a card directly on the site.</span><em>Show →</em></div></button>
+    </div>
+  </section>
+
+  <section aria-label="Links by category" id="links">
+    <div class="bar" id="bar">
+      <label class="search"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="Search: Frolic capsules, Wand battery…" autocomplete="off"><button type="button" id="clr" aria-label="Clear search" hidden>✕</button></label>
+      <div class="chips" id="cats" role="group" aria-label="Category"></div>
+      <div class="chips flags" id="flags" role="group" aria-label="Filter">
+        <button type="button" data-f="rec" aria-pressed="false">Recommended</button>
+        <button type="button" data-f="warn" aria-pressed="false">Good to know</button>
+        <button type="button" data-f="il" aria-pressed="false">Shop in Israel</button>
+        <button type="button" data-f="fresh" aria-pressed="false">Updated in the last 6 months</button>
+      </div>
+    </div>
+    <div class="status"><span id="count"></span><button type="button" id="reset" hidden>Reset filters</button></div>
+    <div id="list" style="display:grid;gap:24px"></div>
+  </section>
+
+  <section aria-labelledby="h-stores" id="storesSec">
+    <div class="sechead"><h2 id="h-stores">Shops</h2></div>
+    <div class="seg" role="group" aria-label="Location"><button type="button" data-w="il" aria-pressed="true">In Israel</button><button type="button" data-w="ab" aria-pressed="false">Abroad</button></div>
+    <div class="legend"><span><i class="r0"></i>Reliable</span><span><i class="r1"></i>With caveats</span><span><i class="r2"></i>Less recommended</span></div>
+    <div class="stores" id="stores"></div>
+  </section>
+
+  <section aria-labelledby="h-ship">
+    <h2 id="h-ship">Shipping and customs</h2>
+    <div class="tips">
+      <div><span aria-hidden="true"></span><div><b>Phone number on the order</b><p>Without a valid phone number on the package, the post office won't notify you and it goes back to the sender.</p></div></div>
+      <div><span aria-hidden="true"></span><div><b>Shipping without batteries clears more easily</b><p>VGoodiEZ and Azzwood don't ship batteries anyway. Buy batteries at Sollan.</p></div></div>
+      <div><span aria-hidden="true"></span><div><b>A whole device gets stuck more than parts</b><p>Coils, glass and accessories usually get through. In 2026 some devices were held with a demand for Health Ministry approval.</p></div></div>
+      <div><span aria-hidden="true"></span><div><b>Don't pay customs before the package is at the post office</b><p>If the tracking number changes, you pay again. After paying it takes about 4 hours to update.</p></div></div>
+      <div><span aria-hidden="true"></span><div><b>How long it takes</b>
+        <div class="times" id="times"></div></div></div>
+      <div><span aria-hidden="true"></span><div><b>Tracking</b><p>The Israel Post site to pay customs, and <a href="https://shaarolami-query.customs.mof.gov.il" target="_blank" rel="noopener">Shaar Olami</a> to check status.</p></div></div>
+    </div>
+  </section>
+
+  <details class="mine" id="mine" hidden>
+    <summary>My gear</summary>
+    <div class="groups" id="groups"></div>
+  </details>
+  <footer class="src">
+    <p>Everything here was learned and gathered in a vaping group on Telegram: things that came up again and again and were confirmed there, organized in one place.</p>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="text/plain" id="data-items">
+# bat | Batteries and chargers
+Digital charger for 4 batteries | Sollan | rec |  | 21.8.2026 | Same charger as the LiitoKala on AliExpress, slightly pricier but no waiting for shipping. Best to charge 21700 cells in an external charger. | https://www.sollan.co.il/product/%D7%9E%D7%98%D7%A2%D7%9F-%D7%93%D7%99%D7%92%D7%99%D7%98%D7%9C%D7%99-%D7%9C%D7%90%D7%A8%D7%91%D7%A2-%D7%A1%D7%95%D7%9C%D7%9C%D7%95%D7%AA-18650-%D7%95%D7%9C%D7%9B%D7%9C-%D7%A1%D7%95%D7%92%D7%99-%D7%94/
+Molicel P30B 18650 (pair) | Sollan | rec |  | 16.7.2026 | The most recommended 18650. Fits the Wand. | https://www.sollan.co.il/product/%D7%A1%D7%95%D7%9C%D7%9C%D7%94-%D7%A0%D7%98%D7%A2%D7%A0%D7%AA-%D7%9E%D7%95%D7%9C%D7%99%D7%A1%D7%9C-18650-molicel-inr-18650-p30b/
+Molicel P50B 21700 (pair) | Sollan | rec | ≈200 ₪ a pair | 29.12.2025 | The recommended battery for the YLL 3. About 200 ₪ a pair, shipping 29-38 ₪, arrives in 1-3 days. Buy batteries only at Sollan. | https://www.sollan.co.il/product/%D7%96%D7%95%D7%92-%D7%A1%D7%95%D7%9C%D7%9C%D7%95%D7%AA-%D7%9C%D7%99%D7%AA%D7%99%D7%95%D7%9D-%D7%A0%D7%98%D7%A2%D7%A0%D7%95%D7%AA-21700-%D7%9E%D7%91%D7%99%D7%AA-molicel-%D7%93%D7%92%D7%9D-inr21700-p50/
+Molicel P45B 21700 | Sollan | rec | ≈99 ₪ each | 10.11.2025 | P45B and P50B last about 3x more charge cycles. Sometimes a P50B is sent instead of a P45B to make up for a delay. | https://www.sollan.co.il/product/%d7%a1%d7%95%d7%9c%d7%9c%d7%94-%d7%a0%d7%98%d7%a2%d7%a0%d7%aa-%d7%9c%d7%99%d7%aa%d7%99%d7%95%d7%9d-molicel-inr21700-p45b/
+LiitoKala Lii-M4S / Lii-S8 | AliExpress | warn |  | 30.12.2025 | The AliExpress charger works well. Chargers yes, batteries no: they're easy to fake, and a fake battery is dangerous. | https://he.aliexpress.com/item/1005009690555513.html
+Kuugro ku-55E 21700 | AliExpress | warn | 79 ₪ | 30.12.2025 | Batteries from AliExpress may be fake. Better to pay 20-30 ₪ more and buy from Sollan. | https://a.aliexpress.com/_c3Ie0Li9
+Molicel P42A 21700 | Sollan |  |  | 19.11.2025 | 4200mAh, 45A. A cheaper option for the YLL 3 and devices with a 21700 battery (like the Frolic). | https://www.sollan.co.il/product/%d7%a1%d7%95%d7%9c%d7%9c%d7%aa-%d7%9c%d7%99%d7%aa%d7%99%d7%95%d7%9d-%d7%a0%d7%98%d7%a2%d7%a0%d7%aa-%d7%97%d7%96%d7%a7%d7%94-%d7%91%d7%9e%d7%99%d7%95%d7%97%d7%93-molicel-p42a/
+Nitecore 18650 | nitecore.co.il |  |  | 6.11.2025 | Israeli importer of batteries and flashlights. A local alternative. | https://share.google/WVOBlTPfPN5jFxgdM
+Samsung 35E 18650 (four-pack) | Sollan |  |  | 28.10.2025 | Found in the Mighty. 20A, less suited to heaters that need high discharge. | https://www.sollan.co.il/product/%D7%A8%D7%91%D7%99%D7%A2%D7%99%D7%99%D7%AA-%D7%A1%D7%95%D7%9C%D7%9C%D7%95%D7%AA-%D7%9C%D7%99%D7%AA%D7%99%D7%95%D7%9D-samsung-inr18650-35e-%D7%9E%D7%A7%D7%A6%D7%95%D7%A2%D7%99%D7%95%D7%AA-%D7%91%D7%94/
+# heat | Induction heaters
+Ispire Wand | Recommended Vape Supplies (UK) | rec |  | 7.11.2025 | A good shop that also ships to Israel. | https://recommendedvapesupplies.co.uk/products/ispire-wand-induction-heater
+YLL IH 3.0 (official site) | yllvape.com | rec | ≈343 ₪ | 4.11.2025 | The easiest way to get one: ships from China unlabeled and clears customs smoothly, usually within a week. Code herbistry gave $12 off and free shipping (December 2025). Comes without batteries. | https://yllvape.com/product/yll-induction-heater-3-0/
+YLL 3.0 | Wesley Pipes | rec |  | 29.9.2025 | Cleared without customs, shipped without batteries, fast shipping. | https://wesleypipesandmore.com/product/yll-3-0-2/
+YLL 3 fault reports | Reddit | warn |  | 3.11.2026 | November 2026: reports of a YLL 3 failing dangerously, plus other faults and crashing firmware. Worth reading before ordering another. | https://www.reddit.com/r/vaporents/s/Tt9NpUWjnz
+WDLX / INWELL adapter set | AliExpress |  |  | 16.7.2026 | Universal water-pipe adapters for the WDLX heater. | https://a.aliexpress.com/_c340Z0Ar
+The Wand with Adaptor | DynaVap |  |  | 20.11.2025 | Can be ordered directly from DynaVap via Red Parcel, batteries included. Customs paid upfront. | https://share.google/sosgEpEGeNOkty62y
+YLL IH 3.0 | VGoodiEZ |  | ≈250$ | 4.11.2025 | About $250 after discount (November 2025). VGoodiEZ don't ship with batteries. | https://vgoodiez.com/collections/induction-heaters/products/yll-ih-3-0-induction-heater-by-yllvape
+UFO Induction Heater | AliExpress | warn | 250-300 ₪ | 4.11.2025 | Chinese heater for the Tempest. Considered old and weak. At 250-300 ₪, get a YLL instead. | https://a.aliexpress.com/_c4kBSzDh
+Ispire Wand | Greendream (DE) | warn | 400-520 ₪ | 21.10.2025 | 400 ₪ including shipping without batteries, 520 with. One order waited 44 days with no refund. Not recommended. | https://greendream.shop/en/p/the-wand-induction-e-nail-dab-kit-ispire
+Ispire V.Wand Kit | To The Cloud |  |  | 10.10.2025 | The Wand version for the V.Wand bubbler. | https://www.tothecloudvaporstore.com/product/ispire-v-wand-kit/
+Ispire Wand | To The Cloud |  |  | 14.9.2025 | A good shop: everything arrives, flexible about what goes on the label, has second-hand and takes Bitcoin. The Wand got stuck in customs in a few cases, and some got refunds. | https://www.tothecloudvaporstore.com/product/ispire-wand/
+Ispire Wand | Azzwood (UK) | warn | ≈110 € | 14.9.2025 | Almost always clears customs, 110 euro including shipping. PayPal only: there were suspicions of card details being stolen when paying directly on the site. | https://share.google/19UmRHtqPunOf4Hu3
+DynaVap WDLX | Puffiz |  |  | 14.9.2025 | DynaVap's electric desktop heater, sold in Israel. | https://www.puffiz.co.il/product/dynavap-wdlx-electric-heating-device/
+# dev | Devices
+Limelight Frolic | Limelight Herb | rec | ≈1,200-1,400 ₪ | 24.6.2026 | Sold with customs prepaid, so no extra costs and it clears smoothly. £289 on the UK site, but that one doesn't ship to Israel. | https://limelightherb.com/
+Tempest 2 | VGoodiEZ | rec |  | 30.10.2025 | When the maker is out of stock. A very reliable shop. | https://vgoodiez.com/products/tempest-by-madheaters
+Tempest 2 Slim Bundle (steel / titanium) | MAD Heaters |  |  | 26.10.2026 | October 2026. The Slim takes a dose of about 0.05 g. If you already have a Tempest there's little reason to buy it. | https://madheaters.co.uk/products/tempest-2-slim-titanium-bundle
+JCVAP Herbcloud Crown | 420VapeGeeks |  |  | 30.9.2026 | JCVAP has sales and stacked coupons in November, and free shipping over $100. Works with a YLL 3 at 85W and 55 s. | https://420vapegeeks.com/t/jcvap-herbcloud-the-crown/2575
+PHASE3 ZX (ball vape 16mm) | PHASE3 |  | 250$ | 20.9.2026 | September 2026: the kit cost $250. | https://www.gophase3.com/products/phase3-zx-16mm-ball-vape
+Wireless One Hit Wonder V2 | verdampftnochmal |  |  | 20.9.2026 | A wireless ball vape with 280 ruby balls. A recommended German shop. | https://verdampftnochmal.de/crossing-tech-wireless-one-hit-wonder-v2
+Graveda Ball Vape | Graveda |  |  | 22.8.2026 | A German ball vape straight from the maker. | https://graveda.de/en/Ball-Vape/
+PHASE3 Mako (hybrid: torch + induction) | PHASE3 |  |  | 13.8.2026 | Similar to the JCVAP Crown, also works with an induction heater. | https://www.gophase3.com/products/phase3-mako-s14
+Vices JoyStik | Vices |  |  | 29.7.2026 | A stainless steel butane device, no battery. There's also a new Boomstik. | https://vices-oz.com/products/the-joystik
+Dr. Dabber Switch GO | To The Cloud |  |  | 8.7.2026 | An e-rig, available at To The Cloud. One was opened at customs and sent back. | https://www.tothecloudvaporstore.com/product/dr-dabber-switch-go/
+Puffco Pivot | Puffco |  |  | 12.5.2026 | Considered better than the Ghost 2. Used for about 500-600 ₪. | https://www.puffco.com/products/pivot
+Lotus / Vapman | INHALE |  |  | 11.5.2026 | Flame devices with no battery, from the official maker. | https://nowinhale.com/
+Storz & Bickel Veazy | Vaporiza |  |  | 26.3.2026 | Sold in Israel at Vaporiza. It's unclear how different it is from the Venty. | https://www.vaporiza.co.il/shop/veazy-vaporizer/
+Arizer Go SRT | VGoodiEZ |  |  | 16.3.2026 | A new device released in April 2026. Arizer as a company doesn't ship to Israel. | https://vgoodiez.com/collections/coming-soon/products/go-srt-by-arizer
+Tempest 2 Bundle (Tempest + Reload 3 + case + YLL 3) | MAD Heaters |  |  | 22.12.2025 | A discounted bundle. Add a device, case and Reload and the discount applies at checkout. Put a phone number on the order, or the post office won't notify you. | https://madheaters.co.uk/products/tempest-2-bundle
+Camouflet Fuji | Camouflet |  |  | 12.12.2025 | A bowl with 200 units on pre-order (December 2025). In 2026 videos came out of Injector and bubbler styles. | https://camouflet.com/products/fuji
+TinyMight 2 (official site, Finland) | Tinymight |  |  | 18.11.2025 | Ships to Israel by DHL in 5-10 days. Over 400 ₪ there's customs. The shops in Israel aren't official. | https://tinymightvape.com/index.php?route=product%2Fproduct&product_id=86
+Tempest 2 | MAD Heaters | warn | €209 | 25.10.2025 | Orders arrive in about 4 weeks. A bundle paid 82 ₪ customs. In July 2026 a shipment was held with a demand for Health Ministry approval. | https://madheaters.co.uk/products/tempest-2
+XMAX V3 Pro | AliExpress |  | ≈39 ₪ | 8.10.2025 | A very cheap device from AliExpress (≈39 ₪). The XMAX V4 Pro is available at Recommended Vape Supplies. | https://a.aliexpress.com/_c3PqLsrZ
+MUSA 3000 (halogen ball vape) | Musa |  |  | 19.9.2025 | A new desktop device with a halogen lamp. | https://musa-vaporizer.com/shop/musa-3000-halogen-ball-vape/
+Tafée | Tafée |  | ≈2,400 ₪ with customs | 17.9.2025 | Shipping $134, customs 403 ₪, about 2,400 ₪ in total. Impressive, and fits in a pocket. | https://share.google/SzTjjy4PMVcGysdx8
+TinyMight 2 | Rolling Stoned |  | ≈2,000 ₪ | 11.9.2025 | About 2,000 ₪ in Israel, roughly 400 ₪ more than ordering from Finland. | https://www.rollingstoned.co.il/product/%D7%95%D7%95%D7%A4%D7%95%D7%A8%D7%99%D7%99%D7%96%D7%A8-%D7%98%D7%99%D7%99%D7%A0%D7%99%D7%9E%D7%99%D7%99%D7%98-2-tinymight-2-vaporizer/
+IO Hornet (16mm wireless) | VGoodiEZ |  |  | 4.9.2025 | A wireless ball vape. | https://vgoodiez.com/products/io-hornet-ball-vape-kit-by-io-hornet
+# acc | Accessories
+The Armored Cap | Vaporiza | rec |  | 29.5.2026 | Sold in Israel at Vaporiza and Rolling Stoned. An Omni with the Armored Cap heats less, with excellent airflow. | https://www.vaporiza.co.il/shop/%D7%90%D7%A8%D7%9E%D7%95%D7%A8%D7%93-%D7%A7%D7%90%D7%A4-%D7%93%D7%99%D7%99%D7%A0%D7%95%D7%95%D7%90%D7%A4-the-armored-cap/
+Vape Capsules capsules | vapecapsules.com | rec | 40 for 50 ₪ · 500 for 220 ₪ | 24.6.2026 | Cheaper and better than the originals. Aluminum, the same size as Storz & Bickel capsules, reusable: refill and clean with alcohol. Thicker and better made than the originals. They have no Frolic-size capsule: these are S&B size and only fit with the capsule cooling unit. | https://vapecapsules.com/he/?v=88588bacf0da | קפסולות פרוליק frolic storz
+Storz & Bickel dosing capsules (40) | Zamnesia |  | ≈13 € | 28.11.2026 | The originals, steel, 0.2 g per capsule. Opinions with the Frolic are split: some find they work great, others feel gaps on the sides and blocked airflow. Checked on the site 28.11.2026. Check shipping to Israel at checkout. | https://www.zamnesia.com/8791-storz-bickel-40-dosing-capsules.html | קפסולות פרוליק frolic storz מקוריות
+Filling set for 40 Storz & Bickel capsules | 157grad |  | 49 € | 28.11.2026 | 40 capsules, an 8-capsule magazine, filling tray, scale and grinder. Germany. Checked on the site 28.11.2026. Check shipping to Israel at checkout. | https://157grad.de/en/products/storz-bickel-fullset-fur-40-dosierkapseln | קפסולות פרוליק frolic storz מחסנית
+Frolic capsule cooling unit (Straight Draw) | VGoodiEZ |  | 35$ | 28.11.2026 | According to the shop it fits Storz & Bickel capsules. Checked on the site 28.11.2026. At the end of 2025 Limelight released their own cooling unit that takes S&B capsules. | https://vgoodiez.com/products/straight-draw-cooling-unit-for-frolic-by-limelight-herb | קפסולות פרוליק frolic יחידת קירור cooling
+Ultimate Debowler / Decapper | Wesley Pipes | rec |  | 29.9.2025 | Pulls a hot head off any magnetic device. Cleared without customs. | https://wesleypipesandmore.com/product/ultimate-debowler-decapper/
+Dynavap Thermal Hyper Cap | Rolling Stoned |  |  | 26.10.2026 | October 2026, in Israel. | https://www.rollingstoned.co.il/product/%D7%93%D7%99%D7%99%D7%A0%D7%90%D7%95%D7%95%D7%90%D7%A4-%D7%9E%D7%9B%D7%A1%D7%94-%D7%9B%D7%93%D7%95%D7%A8%D7%99%D7%9D-%D7%AA%D7%A8%D7%9E%D7%99-dynavap-the-thermal-hyper-cap/
+Dynavap HyperDyn | Rolling Stoned |  |  | 26.10.2026 | Note: the YLL 2.0 doesn't fit the HyperDyn. | https://www.rollingstoned.co.il/product/%D7%95%D7%95%D7%A4%D7%95%D7%A8%D7%99%D7%99%D7%96%D7%A8-%D7%93%D7%99%D7%99%D7%A0%D7%90%D7%95%D7%95%D7%90%D7%A4-%D7%94%D7%99%D7%99%D7%A4%D7%A8-%D7%93%D7%99%D7%9F-dynavap-the-hyperd/
+DYNAVAP The Cap | Vape Club |  |  | 22.9.2026 | Replacement cap in Israel. | https://share.google/T3Lkbj3Gg6jpIHOgE
+Tempest Heater Core | MAD Heaters |  |  | 28.8.2026 | A two-layer core instead of the balls. | https://share.google/ACsd69XwQxYC8WbDl
+Venty accessory set | Rolling Stoned |  |  | 17.6.2026 | Cooling and filling, in Israel. | https://www.rollingstoned.co.il/product/%D7%9E%D7%AA%D7%90%D7%9D-%D7%A1%D7%99%D7%9C%D7%99%D7%A7%D7%95%D7%9F-%D7%9C%D7%91%D7%90%D7%A0%D7%92-%D7%95%D7%A0%D7%98%D7%99-%D7%91%D7%90%D7%91%D7%9C%D7%A8-%D7%9C%D7%95%D7%A0%D7%98%D7%99-%D7%9E/
+Debowler travel box | AliExpress |  |  | 10.6.2026 |  | https://a.aliexpress.com/_c3ZYV5tj
+Decapper stand for DynaVap | AliExpress |  |  | 30.5.2026 | A stand for removing a hot cap. | https://a.aliexpress.com/_c4rMq0Jj
+Dynavap M: heating cap | Vaporiza |  |  | 18.5.2026 | Replacement cap in Israel. Also at Hydroshop. | https://www.vaporiza.co.il/shop/%d7%9e%d7%9b%d7%a1%d7%94-%d7%97%d7%99%d7%9e%d7%95%d7%9d-%d7%93%d7%99%d7%99%d7%a0%d7%90%d7%95%d7%95%d7%90%d7%a4-m/
+J.P. Spinley | DynaVap |  |  | 29.1.2026 | A DynaVap spinner, a fidget toy. | https://www.dynavap.com/products/j-p-spinley
+LittleFinger Universal DynaVap Adapter | Sneaky Pete |  |  | 20.1.2026 | 10/14/18 mm adapter from the DynaVap to a bong. | https://www.sneakypetestore.com/products/littlefinger-universal-dynavap-adapter
+Sleepy Ghost 515: sleeves | Sleepy Ghost |  |  | 11.12.2025 | Handmade wooden sleeves for the Tempest. | https://sleepyghost515.com/collections/sleeves-and-sidegrades?page=1
+MGV Solutions: Tempest sleeves | MGVS |  |  | 9.12.2025 | Wooden sleeves for the Tempest 2 stem. | https://mgvs.company.site/Tempest-2-c191854581
+Venty Cooling Stem | VGoodiEZ |  |  | 9.12.2025 | Replaces the Venty cooling unit with glass. | https://vgoodiez.com/products/venty-cooling-stem-by-vgoodiez
+TinyMight 2: accessory set | VGoodiEZ |  |  | 29.11.2025 | Before ordering, check whether the thread can be fixed. | https://vgoodiez.com/products/tinymight-2-accessory-set-by-tinymigh-t_bowl
+WPA for TinyMight (steel / titanium) | VGoodiEZ |  |  | 11.11.2025 | A bong adapter, machined in Thailand. | https://share.google/24DfgWZnpCDrCp1g9
+Universal glass adapter for DynaVap | Puffiz |  |  | 9.11.2025 | An adapter in Israel. | https://www.puffiz.co.il/product/%D7%9E%D7%AA%D7%90%D7%9D-%D7%96%D7%9B%D7%95%D7%9B%D7%99%D7%AA-%D7%9C%D7%9E%D7%9B%D7%A9%D7%99%D7%A8-%D7%90%D7%99%D7%93%D7%95%D7%99-%D7%93%D7%99%D7%99%D7%A0%D7%90%D7%95%D7%95%D7%90%D7%A4-dynavap-univers/
+Reload 3 | MAD Heaters |  | ≈£45 | 15.10.2025 | Aluminum with a cooling magnet and 3 sealed compartments. | https://madheaters.co.uk/products/reload-3
+Tempest V1 Upgrade Kit | MAD Heaters |  |  | 15.10.2025 | For Tempest 1 owners: a thick heating sleeve, new discs and indicator. | https://madheaters.co.uk/products/tempest-v1-upgrade-kit
+Case for the Wand and DynaVap | Etsy |  |  | 10.10.2025 | A case. One package got lost in transit. | https://www.etsy.com/il-en/listing/1533064253/case-for-ispire-the-wand-dynavap
+Storage tray for the Wand and DynaVap | Etsy |  |  | 10.10.2025 |  | https://www.etsy.com/il-en/listing/1093579288/ispire-the-wand-dynavap-tray-storage
+Wand V2 insert (snug fit) | Etsy |  |  | 9.10.2025 |  | https://www.etsy.com/il-en/listing/1516303445/insert-for-ispire-wand-v2-tighter-fit
+Glass body for DynaVap | Vaporiza |  |  | 29.9.2025 | A glass body with cooling fins. | https://www.vaporiza.co.il/shop/%D7%92%D7%95%D7%A3-%D7%96%D7%9B%D7%95%D7%9B%D7%99%D7%AA-dynavap/
+# glass | Glass
+The Vapetrix | thevapetrix.com | rec | 65 ₪ shipping | 22.6.2026 | Glass for the TinyMight, Arizer and Venty. Better quality than AliExpress, 65 ₪ shipping to Israel. | https://thevapetrix.com/collections/tinymight-2-stems-accessories-screens-wpas-water-bubblers
+Stems for Arizer Solo 3 | AliExpress |  |  | 30.10.2026 | The original stems run too hot. | https://a.aliexpress.com/_c40VLFOb
+GRAVEDA Quartz Diffuser + 765 sapphires | Graveda |  | 95 € | 4.10.2026 | 95 euro including a bowl. | https://graveda.de/en/GRAVEDA-Quartz-Glass-Diffuser-incl.-765-Sapphires-3-mm-Glass-Chamber-14-mm-Adapter-for-18-mm-Quartz-Glass-Terp-Hammer-for-Ball-Vape-EPIC/UP-1312
+Sherlock Stand (dimpled) 14/18mm | Smoke6 |  |  | 3.10.2026 |  | https://www.smoke6.com/products/dimpled-version-14mm-18mm-female-standing-sherlock-stand-glass-tube
+Sherlock Base 18.8mm | Herborizer |  |  | 26.9.2026 | A French glass base, no water. | https://share.google/5SuJot5grGWAsHvvt
+Rimless screens for TinyMight | AliExpress |  |  | 7.9.2026 | Lower the screen so the Crown doesn't touch the flower. | https://a.aliexpress.com/_c4syMq1r
+Rocket XL beaded bubbler for TinyMight | Smoke6 | warn |  | 2.9.2026 | Doesn't always arrive. A gamble. | https://www.smoke6.com/products/tinymight-1-2-the-rocket-xl-beaded-glass-bubbler-stem-with-straight-curved-mouthpiece
+Cooling stem for TinyMight (Glass Charlie) | VGoodiEZ |  |  | 24.8.2026 | A handmade stem from the UK. | https://vgoodiez.com/collections/glass-charlie/products/tinymight-cooling-stem-by-glass-charlie
+Tinymight 2 SS WPA 14/18mm | AliExpress |  |  | 18.7.2026 |  | https://a.aliexpress.com/_c4Clocsb
+Tinymight 2 WPA glass V2 | AliExpress |  |  | 19.6.2026 |  | https://a.aliexpress.com/_c4CUm5rT
+Glass J-Hook | AliExpress |  |  | 24.5.2026 | Very cheap. Don't get one with beads, they're hard to clean. | https://a.aliexpress.com/_c3KXTGwl
+Terpcicle Glass Kit | AliExpress |  |  | 19.5.2026 |  | https://a.aliexpress.com/_c3PkTkpL
+80mm glass stem for TinyMight 2 | AliExpress |  |  | 14.5.2026 | The cheapest. A colored stem loses its color if soaked in alcohol a lot. Don't get one with beads, hard to clean. | https://a.aliexpress.com/_c4P1ndkJ
+09 Quartz Cap Megacicle | TRWW | warn |  | 27.4.2026 | Considered one of the best there is, strong, detailed taste. In September 2026 TRWW had thin stock, and customs held a stem shipment. | https://theroguewaxworks.com/products/conduction-convection-quartz-cap-mega-megacicle
+Djin for TinyMight | VGoodiEZ |  |  | 25.4.2026 | Not a bubbler, don't add water. You fill the glass with vapor. | https://vgoodiez.com/products/bubbler-djin-for-tinymight-by-vgoodiez
+Glass adapter 10↔14↔18 | AliExpress |  |  | 9.11.2025 |  | https://a.aliexpress.com/_c3u6eGNd
+Cell Mega bubbler | VGoodiEZ |  |  | 17.9.2025 | A big bubbler with a percolator. Ships to Israel. | https://vgoodiez.com/products/cell-mega-by-vgoodiez
+# clean | Cleaning and storage
+Isopropyl IPA 99.8% | Gideon Oils & Chemicals | rec | 45-49 ₪ | 5.11.2025 | A steady source of cleaning alcohol. 45-49 ₪. | https://share.google/5g6kpADxV780IagzZ
+Isopropyl IPA 99.8% | L.I.R.N Marketing | rec |  | 5.11.2025 | Another option. | https://liranshivuk.co.il/product/ipa-99-8-isopropyl-alcohol/
+Boveda 8g | Smoker |  |  | 9.8.2026 | A humidity pack for storing flower. | https://www.smoker.co.il/items/1704679-%D7%A9%D7%A7%D7%99%D7%AA-%D7%9C%D7%97%D7%95%D7%AA-%D7%A7%D7%98%D7%A0%D7%94-8-%D7%92%D7%A8%D7%9D-Boveda-%D7%9C%D7%A6%D7%9E%D7%97%D7%99-%D7%9E%D7%A8%D7%A4%D7%90-%D7%90%D7%A8%D7%99%D7%96%D7%AA-%D7%A0%D7%99%D7%99%D7%9C%D7%95%D7%9F
+Glass cover for the TM2 heating body | Rolling Stoned |  |  | 23.4.2026 |  | https://www.rollingstoned.co.il/product/%d7%97%d7%99%d7%a4%d7%95%d7%99-%d7%96%d7%9b%d7%95%d7%9b%d7%99%d7%aa-%d7%9c%d7%92%d7%95%d7%a3-%d7%94%d7%97%d7%99%d7%9e%d7%95%d7%9d-%d7%98%d7%99%d7%99%d7%a0%d7%99%d7%9e%d7%99%d7%99%d7%98-2-glass-lin/
+Vape Wool 10g | Azzwood |  |  | 9.4.2026 | Hemp fibers for absorbing. | https://www.azzwoodcustoms.co.uk/vape-wool---10gram
+Glass cleaning powder kit | AliExpress |  |  | 15.3.2026 |  | https://a.aliexpress.com/_c3VuYDyf
+TinyMight 2 maintenance set (O-rings) | Rolling Stoned |  |  | 12.3.2026 | O-rings and screens. | https://www.rollingstoned.co.il/product/%D7%A1%D7%98-%D7%AA%D7%97%D7%96%D7%95%D7%A7%D7%94-%D7%98%D7%99%D7%99%D7%A0%D7%99%D7%9E%D7%99%D7%99%D7%98-2-o-ring-pack-tinymight-2/
+Brilliant Cut Grinder | Brilliant Cut |  |  | 22.2.2026 |  | https://share.google/EcvKAZ3oEcmle1V4e
+Flower Mill Pro Kit | Flower Mill |  | ≈450$ | 20.12.2025 | A grinder that crumbles rather than chops. Intro price. | https://www.flowermillusa.com/pages/pro-kit
+Aroma-3 (Old Mate) | VGoodiEZ |  |  | 30.11.2025 | A very expensive stainless grinder. Shipping from Australia $180. | https://vgoodiez.com/products/aroma-3-stainless-steel-grinderby-old-mate-designs
+Bud Bee Grinders | budbeegrinders.com |  |  | 10.9.2025 | A magnetic grinder without threads, via Canada. | https://budbeegrinders.com
+IPA 99.9% Vapocleaner | Vaporiza |  |  | 24.8.2025 |  | https://www.vaporiza.co.il/shop/%d7%a0%d7%95%d7%96%d7%9c-%d7%a0%d7%99%d7%a7%d7%95%d7%99-vapocleaner-ipa/
+</script>
+
+<script type="text/plain" id="data-stores">
+# il
+Sollan | 0 | 17.10.2026 | https://www.sollan.co.il | Molicel batteries and chargers. Shipping 29-38 ₪, arrives in 1-4 days. The place for batteries.
+Rolling Stoned | 0 | 26.10.2026 | https://www.rollingstoned.co.il | DynaVap, TinyMight, Venty and spare parts. Works with Volcano. You can't try things on site.
+Vaporiza | 0 | 29.5.2026 | https://www.vaporiza.co.il | Armored Cap, DynaVap caps, Veazy, IPA.
+Puffiz | 0 | 20.1.2026 | https://www.puffiz.co.il | DynaVap WDLX and glass adapters for DynaVap.
+Hydroshop | 0 | 3.10.2025 | https://hydroshop.co.il | Holon. Glass for devices, DynaVap caps.
+Good Stuff Ashkelon | 0 | 27.11.2025 |  | A recommended physical shop. Had the Omni 2020 and 2021.
+TakeAir | 1 | 10.4.2026 | https://www.takeair.co.il | DynaVap Omni at 859 ₪, chargers and lighters.
+Green Rabbit | 2 | 17.11.2025 | https://www.greenrabbit.co.il | A middleman: two months or more, and orders that don't arrive. Check availability on WhatsApp before ordering.
+# ab
+VGoodiEZ | 0 | 17.9.2026 | https://vgoodiez.com | Very reliable. Glass, Tempest when the maker is out, YLL 3. Don't ship batteries.
+To The Cloud | 0 | 27.10.2026 | https://www.tothecloudvaporstore.com | Wand, Dr Dabber, 420 and Black Friday sales. Second-hand and Bitcoin. Fast from the UK.
+Recommended Vape Supplies | 0 | 18.4.2026 | https://recommendedvapesupplies.co.uk | UK. Ships to Israel. Combine orders to save on shipping.
+YLL (official site) | 0 | 26.10.2026 | https://yllvape.com | YLL 3. Ships from China unlabeled and clears smoothly, usually within a week. Coupons: herbistry, 10%.
+Limelight Herb | 0 | 6.5.2026 | https://limelightherb.com | Frolic with customs prepaid.
+The Vapetrix | 0 | 22.6.2026 | https://thevapetrix.com | Glass for the Tiny, Arizer and Venty. Shipping 65 ₪.
+Wesley Pipes | 0 | 29.9.2025 | https://wesleypipesandmore.com | YLL 3 and Debowler. Cleared without customs.
+Tinymight (Finland) | 0 | 19.11.2025 | https://tinymightvape.com | DHL in 5-10 days. Customs over 400 ₪.
+Azzwood | 1 | 24.9.2026 | https://www.azzwoodcustoms.co.uk | Tempest, Wand and glass. Ships without customs, almost always clears. Pay only via PayPal: there were suspicions of card details being stolen.
+MAD Heaters | 1 | 26.10.2026 | https://madheaters.co.uk | The maker of the Tempest. Slow, about a month. In July 2026 a shipment was held with a demand for Health Ministry approval. Put a phone number on the order.
+verdampftnochmal | 0 | 28.6.2026 | https://verdampftnochmal.de | Germany. Large selection, good service, answer in English.
+La Centrale Vapeur | 0 | 28.6.2026 | https://lacentralevapeur.com | France. Fully legit, with good service.
+TVape | 1 | 28.6.2026 | https://tvape.de | Germany. Devices for extracts.
+420edc | 1 | 23.7.2026 |  | Ship to Israel, but shipping is $27-70.
+JCVAP | 1 | 15.10.2026 | https://jcvap.com | Crown. Sales and stacked coupons in November, and free shipping over $100.
+TRWW | 1 | 18.9.2026 | https://theroguewaxworks.com | Quartz (Megacicle). Thin stock in September 2026, and customs held a shipment.
+Smoke6 | 2 | 2.9.2026 | https://www.smoke6.com | Cheap glass. Doesn't always arrive.
+Greendream | 2 | 1.12.2025 | https://greendream.shop | There was a case of a 44-day wait for a Wand and a refused refund.
+AliExpress | 1 | 30.10.2026 | https://aliexpress.com | Glass, adapters and chargers: yes. Batteries: no, because of fakes.
+DHgate / eBay | 1 | 25.1.2026 | https://www.dhgate.com | Cheap bongs and bubblers. DHgate requires card verification. eBay stopped shipping for some sellers.
+Kondee420 (Bangkok) | 0 | 11.8.2026 | https://kondee420.com | A physical vape shop in Thailand. Vaping is illegal in Thailand.
+Don't ship to Israel | 2 | 10.10.2026 |  | Arizer, Planet of the Vapes, Storz & Bickel from abroad (in some cases), Stache.
+</script>
+
+<script type="text/plain" id="data-mine"></script>
+
+<script>
+let PERSONAL=false;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const parseDate=s=>{const [d,m,y]=s.split(".").map(Number);return new Date(y,m-1,d);};
+const NOW=new Date();
+const monthsAgo=d=>(NOW-d)/(1000*60*60*24*30.44);
+function ago(d){const days=Math.round((NOW-d)/864e5);if(days<1)return"today";if(days<14)return days===1?"yesterday":`${days} days ago`;
+  if(days<60)return `${Math.round(days/7)} weeks ago`;const m=Math.round(days/30.44);if(m<12)return m===1?"a month ago":`${m} months ago`;
+  const y=Math.floor(m/12),r=m%12;return (y===1?"a year":`${y} years`)+(r>=3?` and ${r} months`:"")+" ago";}
+
+const freshness=d=>{const m=monthsAgo(d);return m<=2?0:m<=6?1:2;};
+const personalText=s=>s.replace(/\{\{(.*?)\}\}/g,PERSONAL?"$1":"");
+const HEB=/[֐-׿]/;
+const IL_EXTRA=["nitecore.co.il","Smoker","Vape Club","Sollan","Rolling Stoned","Vaporiza","Puffiz","Hydroshop","Good Stuff Ashkelon","TakeAir","Green Rabbit","Gideon Oils & Chemicals","L.I.R.N Marketing"];
+const isIL=st=>/^[֐-׿]/.test(st)||IL_EXTRA.includes(st);
+const domain=u=>{try{return new URL(u).hostname.replace(/^www\.|^he\./,"")}catch(e){return""}};
+
+// ---- parse data ----
+const CATS=[],ITEMS=[];let cur;
+$("#data-items").textContent.trim().split("\n").forEach(l=>{l=l.trim();if(!l)return;
+  if(l.startsWith("#")){const [id,name]=l.slice(1).split("|").map(s=>s.trim());cur={id,name};CATS.push(cur);return;}
+  const [name,store,tag,price,date,note,url,kw]=l.split("|").map(s=>(s||"").trim());
+  const d=parseDate(date);ITEMS.push({i:ITEMS.length,cat:cur.id,name,store,tag,price,date,d,raw:note,url,kw:kw||"",il:isIL(store),f:freshness(d)});});
+const STORES=[];let where;
+$("#data-stores").textContent.trim().split("\n").forEach(l=>{l=l.trim();if(!l)return;if(l.startsWith("#")){where=l.slice(1).trim();return;}
+  const [name,r,date,url,note]=l.split("|").map(s=>(s||"").trim());STORES.push({name,r:+r,date,d:parseDate(date),url,note,w:where});});
+const GROUPS=[];
+
+// ---- intro ----
+$("#intro").textContent=`${ITEMS.length} links and ${STORES.length} shops for vaping gear. Prices and stock change: each item shows when it was last updated.`;
+
+// ---- state ----
+const KEY="vape-where-v1";
+let S={cat:"all",flags:[],q:"",store:"",open:new Set(),w:"il",theme:"auto"};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)S=Object.assign(S,{w:s.w||"il",theme:s.theme||"auto",name:s.name||0});}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({w:S.w,theme:S.theme,name:S.name||0}))}catch(e){}};
+
+// search helpers: Hebrew/English aliases, typo-ish spellings, and a loose fallback when nothing matches every word
+const ALIAS=[["פרוליק","פרוילק","פרולייק","פרולק","frolic","forlik","prolific","לימלייט","limelight"],["קפסול","capsul","dosing","מינון"],["סטורז","storz","s&b","ביקל","bickel"],["טמפסט","tempest"],["דיינא","דינה","dynavap","dyna"],["וונד","ואנד","wand","ispire"],["yll","ייל","ווי אל"],["סולל","battery","molicel","מוליסל","21700","18650"],["מטען","charger"],["טייני","tinymight","tiny"],["ונטי","venty"],["מייטי","mighty"],["קראפטי","crafty"],["Glass","glass","סטם","stem"],["מחמם","heater","אינדוקציה","induction"],["קירור","cooling"],["גריינדר","grinder","מטחנה"],["אלכוהול","ipa","איזופרופיל","Cleaning"],["באבלר","bubbler"],["מתאם","adapter","wpa"],["כיפה","כיפות","cap"]];
+const qWords=q=>norm(q).split(/\s+/).filter(Boolean).map(w=>w.replace(/^(של|ל|ב|ה|ו)(?=[א-ת]{3,})/,"")).filter(w=>!["של","עם","ל","את","for","to"].includes(w));
+const alts=w=>{const g=ALIAS.find(a=>a.some(x=>w.includes(x)||(w.length>=3&&x.startsWith(w))));return g?g:[w];};
+let LOOSE=false;
+const CATN={bat:"Batteries",heat:"Heaters",dev:"Devices",acc:"Accessories",glass:"Glass",clean:"Cleaning"};
+const norm=s=>s.toLowerCase().replace(/[֑-ׇ]/g,"").replace(/[״"׳']/g,"");
+function match(it){
+  if(S.cat!=="all"&&it.cat!==S.cat)return false;
+  if(S.store&&!norm(it.store).startsWith(S.store))return false;
+  for(const f of S.flags){if(f==="rec"&&it.tag!=="rec")return false;if(f==="warn"&&it.tag!=="warn")return false;if(f==="il"&&!it.il)return false;if(f==="fresh"&&it.f===2)return false;}
+  if(S.q){const hay=norm([it.name,it.store,personalText(it.raw),it.price,it.kw,CATN[it.cat]||"",domain(it.url)].join(" "));const ws=qWords(S.q);
+    return LOOSE?ws.filter(w=>w.length>=4||alts(w).length>1).some(w=>alts(w).some(x=>hay.includes(x))):ws.every(w=>alts(w).some(x=>hay.includes(x)));}
+  return true;}
+
+function itemHTML(it){
+  const tag=it.tag==="rec"?'<span class="tag rec">Recommended</span>':it.tag==="warn"?'<span class="tag warn">Good to know</span>':"";
+  const fr=it.f===2?`<span class="fresh f2"><i></i>${ago(it.d)} · <b>check stock and price</b></span>`:`<span class="fresh f${it.f}"><i></i>${ago(it.d)}</span>`;
+  const nm=HEB.test(it.name)?esc(it.name):`<bdi dir="ltr">${esc(it.name)}</bdi>`;
+  const st=HEB.test(it.store)?esc(it.store):`<bdi dir="ltr">${esc(it.store)}</bdi>`;
+  return `<a class="item" id="it${it.i}" href="${esc(it.url)}" target="_blank" rel="noopener">
+    <div class="row1"><span class="nm">${nm}</span>${tag}</div>
+    <div class="meta"><span class="st">${st}</span>${it.il?'<span class="il">In Israel</span>':""}${it.price?`<span class="pr">${esc(it.price)}</span>`:""}</div>
+    ${personalText(it.raw)?`<p class="note">${esc(personalText(it.raw))}</p>`:""}
+    <div class="foot">${fr}<span class="go">To shop ↗</span></div></a>`;}
+
+function renderCats(){
+  const base=ITEMS.filter(it=>{const c=S.cat;S.cat="all";const ok=match(it);S.cat=c;return ok;});
+  const n=id=>id==="all"?base.length:base.filter(x=>x.cat===id).length;
+  const short={bat:"Batteries",heat:"Heaters",dev:"Devices",acc:"Accessories",glass:"Glass",clean:"Cleaning & storage"};
+  $("#cats").innerHTML=[{id:"all",name:"All"},...CATS].map(c=>`<button type="button" data-c="${c.id}" aria-pressed="${S.cat===c.id}">${c.id==="all"?"All":short[c.id]}<small>${n(c.id)}</small></button>`).join("");
+  $$("#flags button").forEach(b=>b.setAttribute("aria-pressed",S.flags.includes(b.dataset.f)));}
+
+function render(){
+  LOOSE=false;renderCats();
+  LOOSE=false;let vis=ITEMS.filter(match);if(S.q&&!vis.length&&qWords(S.q).length>1){LOOSE=true;vis=ITEMS.filter(match);}let h="";
+  const sig=JSON.stringify([S.cat,S.flags,S.q,S.store]);
+  if(sig!==lastSig){lastSig=sig;const f=S.cat!=="all"||S.flags.length||S.q||S.store;S.open=new Set(f?CATS.map(c=>c.id):[]);}
+  for(const c of CATS){const its=vis.filter(x=>x.cat===c.id);if(!its.length)continue;
+    const open=S.open.has(c.id),recs=its.filter(x=>x.tag==="rec").length,warns=its.filter(x=>x.tag==="warn").length;
+    const pv=its.slice(0,3).map(x=>x.name).join(" · ");
+    h+=`<section class="cat${open?" open":""}" id="cat-${c.id}"><button type="button" class="cathead" data-cat="${c.id}" aria-expanded="${open}"><i aria-hidden="true"></i><span class="cn"><b>${c.name}</b><small>${its.length}${recs?` · ${recs} recommended`:""}${warns?` · ${warns} good to know`:""}</small>${open?"":`<span class="pv">${esc(pv)}</span>`}</span><span class="chev" aria-hidden="true">⌄</span></button>${open?`<div class="items">${its.map(itemHTML).join("")}</div>`:""}</section>`;}
+  $("#list").innerHTML=h||`<div class="empty">No results. Try another word or <button type="button" class="ghost" id="reset2">Reset filters</button></div>`;
+  const filtered=S.cat!=="all"||S.flags.length||S.q||S.store;
+  $("#count").textContent=filtered?`${LOOSE&&vis.length?"No match for every word. Close results: ":""}${vis.length} of ${ITEMS.length}${S.store?` · ${S.storeLabel}`:""}`:`${ITEMS.length} links`;
+  $("#reset").hidden=!filtered;$("#clr").hidden=!S.q;
+  const r2=$("#reset2");if(r2)r2.onclick=reset;}
+
+let lastSig="";
+$("#list").addEventListener("click",e=>{const b=e.target.closest(".cathead");if(!b)return;const id=b.dataset.cat;const was=S.open.has(id);
+  if(was)S.open.delete(id);else S.open.add(id);render();
+  if(was){const el=$("#cat-"+id);const top=el.getBoundingClientRect().top;const bh=$("#bar").offsetHeight;if(top<bh)scrollTo({top:scrollY+top-bh-8});}});
+function reset(){S.cat="all";S.flags=[];S.q="";S.store="";$("#q").value="";render();}
+function toLinks(){const top=$("#links").getBoundingClientRect().top+scrollY-4;scrollTo({top,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}
+
+$("#cats").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.cat=b.dataset.c;render();toLinks();});
+$("#flags").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const f=b.dataset.f;S.flags=S.flags.includes(f)?S.flags.filter(x=>x!==f):[...S.flags,f];render();});
+let qt;$("#q").addEventListener("input",e=>{clearTimeout(qt);qt=setTimeout(()=>{S.q=e.target.value.trim();render();},120);});
+$("#clr").addEventListener("click",()=>{S.q="";$("#q").value="";render();$("#q").focus();});
+$("#reset").addEventListener("click",reset);
+$$(".top3 button").forEach(b=>b.addEventListener("click",()=>{S.flags=[];S.q="";$("#q").value="";S.cat=b.dataset.c||"all";S.store=b.dataset.s;S.storeLabel=b.querySelector("b").textContent;render();toLinks();}));
+
+try{new ResizeObserver(()=>document.documentElement.style.setProperty("--barH",$("#bar").offsetHeight+"px")).observe($("#bar"));}catch(e){}
+
+// ---- stores ----
+function storeKey(name){const k=norm(name.replace(/\s*\(.*\)/,"").trim());return {yll:"yllvape","the vapetrix":"thevapetrix","dhgate / ebay":"__none"}[k]||k;}
+function storeCount(name){const key=storeKey(name);return ITEMS.filter(x=>norm(x.store).startsWith(key)).length;}
+function renderStores(){
+  $$(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.w===S.w));
+  const RN=["Reliable","With caveats","Less recommended"];
+  $("#stores").innerHTML=STORES.filter(s=>s.w===S.w).map(s=>{const n=storeCount(s.name);const f=freshness(s.d);
+    const nm=HEB.test(s.name)?esc(s.name):`<bdi dir="ltr">${esc(s.name)}</bdi>`;
+    return `<details class="store" style="--rc:var(--z${[1,3,5][s.r]})"><summary><span style="min-width:0"><b>${nm}</b><span class="rtx">${RN[s.r]}</span></span><span class="cnt">${n?(n===1?"1 item":n+" items"):""}</span><span class="chev" aria-hidden="true">⌄</span></summary><div class="sb">
+      <p>${esc(s.note)}</p>
+      <div class="acts">${s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener"><bdi dir="ltr">${esc(domain(s.url))}</bdi>&nbsp;↗</a>`:""}${n?`<button type="button" data-s="${esc(storeKey(s.name))}" data-l="${esc(s.name)}">${n===1?"1 item":n+" items"} here</button>`:""}<span class="d fresh f${f}"><i></i>${ago(s.d)}</span></div>
+    </div></details>`;}).join("");}
+$(".seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.w=b.dataset.w;save();renderStores();});
+$("#stores").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(!b)return;S.cat="all";S.flags=[];S.q="";$("#q").value="";S.store=b.dataset.s;S.storeLabel=b.dataset.l;render();toLinks();});
+
+// ---- shipping times (days, from the group's reports) ----
+const TIMES=[["From China (YLL)",5,9,"var(--z1)"],["Finland, DHL",5,10,"var(--z1)"],["UK",14,28,"var(--z3)"],["MAD Heaters",21,35,"var(--z4)"]];
+const MAXD=40;
+$("#times").innerHTML=TIMES.map(([n,a,b,c])=>`<div class="time"><span>${n}</span><span class="tr" title="${a}-${b} days"><i style="left:${a/MAXD*100}%;width:${(b-a)/MAXD*100}%;background:${c}"></i></span></div>`).join("")+
+  `<div class="time"><span></span><span class="k" style="position:relative;height:20px;direction:ltr">${[[0,"0"],[14,"2 weeks"],[28,"month"]].map(([d,l])=>`<span style="position:absolute;left:${d/MAXD*100}%;transform:translateX(${d?"-50%":"0"})">${l}</span>`).join("")}</span></div>`;
+
+// ---- my gear ----
+function showMine(){$("#mine").hidden=false;$("#groups").innerHTML=GROUPS.map(g=>`<div class="grp"><b><bdi>${esc(g.g)}</bdi> <span class="k">${g.items.length}</span></b><div class="pills">${g.items.map(it=>`<button type="button" class="${it.tag==="warn"?"w":""}" data-i="${it.i}"><bdi>${esc(it.name)}</bdi> <small>· <bdi>${esc(it.store)}</bdi></small></button>`).join("")}</div></div>`).join("");
+  $("#groups").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;const it=ITEMS[+b.dataset.i];
+    if(!match(it)){reset();}S.open.add(it.cat);render();const el=$("#it"+it.i);if(!el)return;el.scrollIntoView({block:"center",behavior:"smooth"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1800);});}
+
+
+
+
+// ---- theme + band ----
+function applyTheme(){const r=document.documentElement;if(S.theme==="auto")r.removeAttribute("data-theme");else r.dataset.theme=S.theme;
+  $("#themeBtn").textContent={auto:"Auto",light:"☀ Sunset",dark:"☾ Stella"}[S.theme];}
+$("#themeBtn").addEventListener("click",()=>{S.theme={auto:"dark",dark:"light",light:"auto"}[S.theme];save();applyTheme();});
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;let t0=0;
+function band(){const N=6,base=40;let y=0,out="";for(let i=0;i<N;i++){const h=base/N,ph=i*.9+t0;let d="";
+  for(let x=0;x<=400;x+=10)d+=`${x?"L":"M"}${x},${(y+Math.sin(x/38+ph)*3).toFixed(1)} `;
+  for(let x=400;x>=0;x-=10)d+=`L${x},${(y+h+Math.sin(x/38+ph+.9)*3+(i===N-1?14:0)).toFixed(1)} `;out+=`<path d="${d}Z" style="fill:var(--z${i})"/>`;y+=h;}
+  $("#band").innerHTML=out;}
+function loop(ts){t0=ts/2600;band();if(!still)setTimeout(()=>requestAnimationFrame(loop),60);}
+
+applyTheme();render();renderStores();band();if(!still)requestAnimationFrame(loop);
+</script>
+</body>
+</html>
+
+</body></html>

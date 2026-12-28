@@ -1,0 +1,984 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>מחשבון אינדוקציה 2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: phone app with bottom tabs (סשן / איך היה? / הציוד שלי). Night = סטלה, day = שקיעה 70s. Heat-zone colors carry meaning everywhere. */
+:root{
+  /* day = שקיעה 70s */
+  --bg:#f6e3cf;--surface:#fbf1e4;--raise:#f1dcc4;--fg:#3b1a0c;--muted:#6f4a33;--line:#e0bfa0;
+  --accent:#8f2f12;--accent-soft:rgba(143,47,18,.13);--on-accent:#ffe6cc;
+  --z0:#3f6b78;--z1:#5f7a22;--z2:#9a7400;--z3:#b45309;--z4:#a8361a;--z5:#7f1d2a;
+  --font:"Fredoka","Assistant",system-ui,sans-serif;
+  --r:28px;--r-sm:18px;--shadow:0 8px 20px rgba(110,40,10,.10);--grain:.08;--lava:.14;
+  --t1:.2s;--t2:.4s;--ease:cubic-bezier(.3,.7,.3,1);
+  color-scheme:light;
+}
+/* night = סטלה */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#231b1f;--surface:#2f2429;--raise:#3a2e33;--fg:#f3e9df;--muted:#cdbcb1;--line:#4a3a40;
+  --accent:#e3b448;--accent-soft:rgba(227,180,72,.15);--on-accent:#2a1e08;
+  --z0:#8aa3b8;--z1:#9cb98a;--z2:#c5c46a;--z3:#e3b448;--z4:#d9784a;--z5:#c9505e;
+  --shadow:5px 6px 0 #4a3a40;--lava:.15;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#231b1f;--surface:#2f2429;--raise:#3a2e33;--fg:#f3e9df;--muted:#cdbcb1;--line:#4a3a40;
+  --accent:#e3b448;--accent-soft:rgba(227,180,72,.15);--on-accent:#2a1e08;
+  --z0:#8aa3b8;--z1:#9cb98a;--z2:#c5c46a;--z3:#e3b448;--z4:#d9784a;--z5:#c9505e;
+  --shadow:5px 6px 0 #4a3a40;--lava:.15;color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:17px;line-height:1.55;min-height:100dvh}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:30;opacity:var(--grain);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.lava{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.lava i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(70px);opacity:var(--lava);animation:drift 40s ease-in-out infinite alternate}
+.lava i:nth-child(1){background:var(--z3);top:-22vmax;inset-inline-start:-15vmax}
+.lava i:nth-child(2){background:var(--z4);top:45vh;inset-inline-end:-25vmax;animation-duration:48s;animation-delay:-12s}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(8vmax,6vmax) scale(1.15)}100%{transform:translate(-6vmax,10vmax) scale(.9)}}
+
+.band{display:block;width:100%;height:56px}
+.wrap{max-width:620px;margin:0 auto;padding-block:6px 120px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font-weight:700;font-size:26px;margin:0;line-height:1.1}
+h2{font-weight:600;font-size:22px;margin:0}
+.k{font-size:14px;color:var(--muted)}
+.ltr{direction:ltr;unicode-bidi:isolate}
+button{font-family:var(--font);color:inherit}
+.ghost{min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--fg) 25%,transparent);background:transparent;font-size:15px;cursor:pointer}
+.card{background:var(--surface);border:2px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);min-width:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* device chips */
+main{min-width:0;width:100%}
+.devs{min-width:0;max-width:100%;display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.devs button{flex:none;min-height:46px;padding:6px 16px;border-radius:999px;border:2px solid var(--line);background:var(--raise);font-size:16px;font-weight:500;cursor:pointer}
+.devs button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+
+/* readout */
+.readout{position:relative;overflow:hidden;display:grid;gap:12px}
+.readout>*{position:relative;z-index:1;min-width:0}
+.readout::before{content:"";position:absolute;inset:auto -10% -70% -10%;height:120%;background:radial-gradient(closest-side,var(--heat,var(--accent-soft)),transparent 70%);pointer-events:none;transition:background .6s}
+.readout.hot{box-shadow:var(--shadow),0 0 0 3px var(--z4)}
+.vapor{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.vapor i{position:absolute;bottom:-30px;width:46px;height:46px;border-radius:50%;background:var(--wisp,var(--fg));filter:blur(14px);opacity:0;animation:rise var(--d,7s) ease-in infinite;animation-delay:var(--dl,0s)}
+@keyframes rise{0%{transform:translate(0,0) scale(.6);opacity:0}20%{opacity:var(--o,.16)}100%{transform:translate(var(--dx,20px),-260px) scale(2.2);opacity:0}}
+.big{white-space:nowrap;font-size:clamp(44px,13vw,88px);font-weight:700;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums;text-align:center}
+.sub{text-align:center;font-size:18px;color:var(--muted)}
+.adj{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.adj button{min-height:52px;border-radius:999px;border:2px solid var(--line);background:var(--raise);font-size:17px;font-weight:600;cursor:pointer}
+.adj button:active{transform:scale(.97)}
+.sugg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 16px;border-radius:var(--r-sm);background:var(--accent-soft);font-size:16px}
+.sugg button{min-height:40px;padding:4px 16px;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent);font-weight:600;cursor:pointer}
+.conds{display:flex;flex-wrap:wrap;gap:8px}
+.conds button{min-height:40px;padding:4px 14px;border-radius:999px;border:1.5px dashed var(--line);background:transparent;font-size:15px;cursor:pointer}
+.conds button[aria-pressed="true"]{border-style:solid;background:var(--raise);font-weight:600}
+.hotnote{font-weight:600;color:var(--z5)}
+.cool{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap}
+.cool>.k:first-child{font-weight:600}
+#coolHint{flex-basis:100%}#coolHint:empty{display:none}
+
+/* feel */
+.feel{display:grid;gap:14px}
+.wq{display:flex;gap:8px;justify-content:center}
+.wq button{min-height:44px;padding:4px 18px;border-radius:999px;border:2px solid var(--line);background:var(--raise);font-size:16px;font-weight:500;cursor:pointer}
+.wq button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.track{position:relative;direction:ltr;padding-top:22px}
+.mine{position:absolute;top:0;transform:translateX(-50%);font-size:14px;color:var(--muted);white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;border-radius:99px;margin:4px 0;background:var(--grad);cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:36px;border-radius:50%;background:var(--surface);border:3px solid var(--fg);box-shadow:3px 4px 0 color-mix(in srgb,var(--fg) 35%,transparent)}
+input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;background:var(--surface);border:3px solid var(--fg)}
+.scale{display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
+.zone{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.zone b{font-weight:700;font-size:28px}
+.chip{font-size:14px;font-weight:600;padding:3px 12px;border-radius:99px;color:var(--bg)}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid4 div{background:var(--raise);border-radius:var(--r-sm);padding:10px 14px;min-width:0;font-size:15px}
+.grid4 b{display:block;font-size:13px;color:var(--muted);font-weight:500}
+.tip{display:flex;gap:10px;font-size:16px}
+.tip i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--accent);margin-top:.55em}
+details{border-radius:var(--r-sm)}
+summary{cursor:pointer;color:var(--muted);font-size:15px;min-height:36px;display:flex;align-items:center}
+details ul{margin:6px 0 0;padding-inline-start:20px;display:grid;gap:6px;font-size:16px}
+.primary{min-height:58px;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent);font-size:19px;font-weight:600;cursor:pointer;box-shadow:var(--shadow)}
+
+/* log */
+.q{display:grid;gap:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{min-height:46px;padding:4px 16px;border-radius:999px;border:2px solid var(--line);background:var(--raise);font-size:16px;cursor:pointer}
+.opts button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:600}
+textarea{font:inherit;color:var(--fg);background:var(--raise);border:2px solid var(--line);border-radius:var(--r-sm);padding:10px 14px;min-height:70px;width:100%;resize:vertical}
+.entries{display:grid;gap:10px}
+.entry{display:grid;grid-template-columns:10px 1fr auto;gap:12px;align-items:center;background:var(--surface);border:2px solid var(--line);border-radius:var(--r-sm);padding:12px 14px}
+.entry .dot{width:10px;height:100%;min-height:40px;border-radius:99px}
+.entry .what{font-weight:600}
+.entry .meta{font-size:14px;color:var(--muted)}
+.entry button{min-height:40px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);background:transparent;font-size:14px;cursor:pointer}
+.ex{font-size:12px;padding:1px 8px;border-radius:99px;background:var(--raise);color:var(--muted);margin-inline-start:6px}
+
+/* gear */
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{min-height:46px;padding:4px 14px;border-radius:var(--r-sm);border:2px solid var(--line);background:var(--raise);font-size:15px;cursor:pointer;display:grid;text-align:start;line-height:1.3}
+.seg button small{color:var(--muted);font-size:13px}
+.seg button[aria-pressed="true"]{border-color:var(--fg);background:var(--surface);font-weight:600}
+.tbl{overflow-x:auto;border-radius:var(--r-sm);border:2px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 12px;text-align:start;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--muted);font-size:13px}
+tr:last-child td{border-bottom:0}
+tr.hl td{background:var(--accent-soft);font-weight:600}
+.id{display:grid;gap:8px}
+.id p{margin:0;font-size:16px}
+
+/* bottom nav */
+nav{position:fixed;inset:auto 0 0 0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
+nav div{max-width:620px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+/* vibe */
+.mapwrap{overflow-x:auto}
+.map{display:grid;gap:2px;min-width:300px;font-size:11px;color:var(--muted)}
+.map button{all:unset;cursor:pointer;height:15px;border-radius:4px;opacity:.8;display:grid;place-items:center;font-size:11px;line-height:1;color:var(--bg);font-weight:700}
+.map button:hover{opacity:1}
+.map button.cur{outline:2px solid var(--fg);opacity:1}
+.map button.fav,.map button.tried{opacity:1}
+.map .ax{display:flex;align-items:center;justify-content:flex-end;padding-right:4px}
+.map .axb{text-align:center}
+.maplegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--muted)}
+.maplegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px}
+.buds{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.buds button{aspect-ratio:1;max-width:100%;border-radius:50%;border:3px solid transparent;cursor:pointer;box-shadow:inset -4px -6px 0 rgba(0,0,0,.18)}
+.buds button[aria-pressed="true"]{border-color:var(--fg);transform:scale(1.08)}
+.budAdvice{background:var(--raise);border-radius:var(--r-sm);padding:12px 16px;font-size:16px;min-height:52px}
+.budAdvice b{display:block}
+.ladder{display:grid;gap:6px;position:relative}
+.rung{display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:center;padding:8px 12px;border-radius:var(--r-sm);background:var(--raise)}
+.rung .t{font-weight:700;font-size:17px;direction:ltr;text-align:center;border-radius:99px;padding:2px 0;color:var(--bg)}
+.rung b{font-weight:600}
+.rung small{display:block;color:var(--muted);font-size:14px}
+.rung{transition:opacity var(--t2),box-shadow var(--t2)}
+.ladder.dim .rung{opacity:.45}
+.ladder.dim .rung.on{opacity:1;box-shadow:inset 0 0 0 2px var(--fg)}
+.rung .step{font-size:13px;font-weight:600;color:var(--accent)}
+.wax{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+.wax button{min-height:46px;min-width:56px;border-radius:999px;border:2px solid var(--line);background:var(--raise);font-size:17px;font-weight:600;cursor:pointer}
+.wax button:active{transform:scale(.96)}
+#wrng{background:var(--raise);border:2px solid var(--line)}
+.ladwrap{display:grid;grid-template-columns:14px 1fr;gap:10px;position:relative}
+.therm{position:relative;border-radius:99px;background:linear-gradient(180deg,var(--z1),var(--z2),var(--z3),var(--z4),var(--z5));opacity:.85}
+.therm .here{position:absolute;inset-inline-start:-6px;width:26px;height:26px;margin-top:-13px;border-radius:50%;background:var(--surface);border:3px solid var(--fg);transition:top var(--t2) var(--ease);box-shadow:0 0 0 6px color-mix(in srgb,var(--fg) 15%,transparent)}
+.rung{cursor:pointer;border:0;text-align:start;width:100%;font:inherit;color:inherit}
+.rung .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.rung .tags span{font-size:12px;padding:1px 8px;border-radius:99px;background:var(--surface);color:var(--muted)}
+.rung .more{font-size:15px;margin-top:6px;line-height:1.5}
+.rung.here-row{box-shadow:inset 0 0 0 2px var(--accent)}
+.rung .kind{font-size:12px;color:var(--muted);margin-inline-start:6px;font-weight:400}
+.myths{display:grid;gap:8px}
+.myths div{background:var(--raise);border-radius:var(--r-sm);padding:12px 16px;display:grid;gap:2px}
+.myths span{font-size:15px;color:var(--muted)}
+.vtabs{display:flex;flex-wrap:wrap;gap:8px}
+.vtabs button{min-height:42px;padding:4px 14px;border-radius:999px;border:2px solid var(--line);background:var(--raise);font-size:15px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.vtabs button i{width:10px;height:10px;border-radius:50%}
+.vtabs button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.albums{display:grid;gap:8px}
+.album{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-radius:var(--r-sm);background:var(--raise);color:inherit;text-decoration:none}
+.album .cov{width:52px;height:52px;border-radius:10px}
+.album b{display:block;font-weight:600}
+.album small{color:var(--muted);font-size:14px}
+.album .go{font-size:14px;color:var(--accent);font-weight:600}
+nav button{min-height:62px;border:0;background:transparent;font-size:15px;font-weight:500;cursor:pointer;display:grid;place-items:center;gap:0;color:var(--muted)}
+nav button span{font-size:22px;line-height:1;height:26px;display:grid;place-items:center}
+nav button span svg{display:block}
+nav button[aria-current="page"]{color:var(--fg);font-weight:700}
+nav button[aria-current="page"] span{transform:scale(1.15)}
+.shop{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;padding:14px 16px 14px 14px;padding-inline-start:22px;border-radius:var(--r-sm);background:linear-gradient(var(--accent-soft),var(--accent-soft)),var(--surface);border:2px solid color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:var(--shadow);color:inherit;text-decoration:none;transition:transform var(--t1) var(--ease)}
+.shop::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:8px;background:linear-gradient(180deg,var(--z1),var(--z2),var(--z3),var(--z4),var(--z5))}
+.shop b{display:block;font-weight:600;font-size:18px;line-height:1.25}
+.shop small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.shop .arr{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:18px;transition:transform var(--t2) var(--ease);animation:nudge 4s var(--ease) infinite}
+@keyframes nudge{0%,80%,100%{transform:none}88%{transform:translateX(-5px)}}
+.shop .wisp{position:absolute;inset-inline-end:46px;bottom:-18px;width:40px;height:40px;border-radius:50%;background:var(--fg);filter:blur(12px);opacity:0;animation:rise 9s ease-in infinite;pointer-events:none}
+.shop .wisp:nth-of-type(2){inset-inline-end:90px;animation-delay:-4.5s;animation-duration:11s}
+.shop:active{transform:scale(.985)}
+.shop:hover .arr{transform:translateX(-4px)}
+.toast{position:fixed;inset-inline:0;bottom:calc(84px + env(safe-area-inset-bottom,0px));margin:auto;width:max-content;max-width:90vw;background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:500;z-index:40;opacity:0;transform:translateY(10px);transition:all var(--t2) var(--ease);pointer-events:none}
+.toast.on{opacity:1;transform:none}
+
+/* consumption card (owner only) */
+.eat{display:grid;gap:12px}
+.eat .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.eat .stats div{background:var(--raise);border-radius:var(--r-sm);padding:10px 12px;min-width:0;text-align:center}
+.eat .stats b{display:block;font-size:24px;font-weight:700;line-height:1.1;color:var(--accent);font-variant-numeric:tabular-nums}
+.eat .stats span{font-size:13px;color:var(--muted)}
+.strains{display:flex;flex-wrap:wrap;gap:8px}
+.strains button{min-height:44px;padding:4px 14px;border-radius:999px;border:2px solid var(--line);background:var(--raise);font-size:15px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.strains button small{font-size:12px;color:var(--muted)}
+.strains button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:600}
+.strains button[aria-pressed="true"] small{color:var(--bg)}
+.loads{display:grid;gap:8px}
+.load{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px;padding:10px 14px;border-radius:var(--r-sm);background:var(--raise);border:2px solid transparent}
+.load.on{border-color:var(--accent);background:var(--accent-soft)}
+.load .lc{font-size:14px;color:var(--muted)}
+.load .ls{font-size:18px;font-weight:600;grid-column:1}
+.load .ls small{font-size:13px;font-weight:400;color:var(--muted)}
+.load button{grid-row:1/3;grid-column:2;min-height:40px;padding:4px 14px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--fg);font-size:15px;cursor:pointer}
+.pick{display:grid;gap:8px;padding:12px;border-radius:var(--r-sm);background:var(--surface);border:2px dashed var(--line)}
+.newbuy{padding:10px 14px;border-radius:var(--r-sm);background:var(--accent-soft);font-size:16px}
+.hclock{display:grid;gap:8px;padding:12px 16px;border-radius:var(--r-sm);background:var(--raise);font-size:16px;text-align:right}
+.hclock .hh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.hclock .hh b{font-size:18px}
+.hclock .lvl{padding:2px 12px;border-radius:999px;color:#fff;font-weight:600;font-size:14px}
+.hclock .src{font-size:14px;color:var(--muted)}
+.hclock .row{display:flex;flex-wrap:wrap;gap:8px}
+.hclock button{min-height:44px;padding:4px 16px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--fg);font-weight:600;font-size:15px;cursor:pointer}
+.hclock button.go{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.eat .past{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 16px;border-radius:var(--r-sm);background:var(--accent-soft);font-size:16px}
+.eat .past button{min-height:40px;padding:4px 16px;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent);font-weight:600;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.vapor{display:none}}
+
+/* vibe hero v1 (30/11/2026): the live "now" card at the top of וייב */
+.vhero{position:relative;overflow:hidden;display:grid;gap:12px;padding:22px 20px;background:var(--surface)}
+.vhero>*{position:relative;z-index:1;min-width:0}
+.vhero .blob{position:absolute;z-index:0;border-radius:50%;filter:blur(38px);opacity:.55;pointer-events:none;animation:lamp 14s ease-in-out infinite alternate}
+.vhero .blob.b1{width:220px;height:220px;inset-inline-end:-60px;top:-70px}
+.vhero .blob.b2{width:180px;height:180px;inset-inline-start:-50px;bottom:-80px;animation-duration:18s;animation-delay:-6s}
+@keyframes lamp{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-24px,30px) scale(1.18)}100%{transform:translate(18px,-12px) scale(.92)}}
+.vhero .vk{font-size:15px;color:var(--muted);font-weight:500}
+.vhero .vn{font-size:clamp(34px,10vw,52px);font-weight:700;line-height:1.05;color:var(--accent)}
+.vhero .vs{font-size:17px}
+.vhero .vchips{display:flex;flex-wrap:wrap;gap:8px}
+.vhero .vchips span{padding:4px 14px;border-radius:999px;font-weight:600;font-size:15px;color:#fff}
+.vhero .vline{background:color-mix(in srgb,var(--raise) 82%,transparent);border-radius:var(--r-sm);padding:12px 16px;font-size:16px;line-height:1.55}
+.vhero .vline b{font-weight:700}
+.vhero .vrow{display:flex;flex-wrap:wrap;gap:8px}
+.vhero .vrow button,.vhero .vrow a{min-height:46px;padding:6px 18px;border-radius:999px;border:2px solid var(--line);background:var(--raise);color:var(--fg);font:inherit;font-size:16px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.vhero .vrow .go{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.rung .mineTag{display:inline-block;margin-inline-start:6px;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--accent);color:var(--on-accent)}
+.rung.inStrain{box-shadow:inset 0 0 0 2px var(--accent)}
+@media (prefers-reduced-motion:reduce){.vhero .blob{animation:none}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .vhero .vchips span{color:#1b1417}}
+:root[data-theme="dark"] .vhero .vchips span{color:#1b1417}
+
+
+.band{opacity:.55;height:34px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .band{opacity:1;height:56px}}
+:root[data-theme="dark"] .band{opacity:1;height:56px}
+.readout{gap:10px}
+.eat:not(.open){padding-block:10px}
+.eatTog{width:100%;min-height:46px;background:none;border:0;padding:0;color:var(--fg);font:inherit;text-align:right;cursor:pointer}
+.eatTog .et{font-size:16px}.eatTog .et b{font-size:19px}
+.eatTog .car{font-size:16px;color:var(--muted);transition:transform .2s}
+.eat.open .eatTog .car{transform:rotate(180deg)}
+.eat.open #eatSum{display:none}
+.eat:not(.open) #eatSrc,.eat:not(.open) #eatStats,.eat:not(.open) #eatLast,.eat:not(.open) .q>.k,.eat:not(.open) #loads{display:none}
+.eat:not(.open) .q:has(#pick[hidden]):has(#newBuy[hidden]){display:none}
+.eat:not(.open) #past:not(:has(button)){display:none}
+.hclock:not(.open){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px}
+.hclock:not(.open)>:not(.hh):not(.row){display:none}
+.hclock .more{min-height:36px!important;padding:2px 12px!important;border-style:dashed!important;background:transparent!important;font-weight:500!important;font-size:14px!important}
+/* v2.3 (02/12): heat journey, rounds, phone */
+.jour{display:grid;gap:10px}
+.jtop{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.jdeg{font-size:44px;font-weight:700;line-height:1;color:var(--accent)}
+.jz{font-size:16px;font-weight:600}
+.jcard{background:var(--raise);border-radius:var(--r-sm);padding:12px 16px;display:grid;gap:4px;min-height:150px;align-content:start}
+.jcard .jh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.jcard .jh b{font-size:22px}
+.jcard .t{padding:2px 12px;border-radius:99px;color:#fff;font-weight:700;font-size:15px}
+.jcard .js{font-size:17px;font-weight:600}
+.jcard .jm{font-size:16px}
+.jcard .mineB{color:var(--accent)}
+.jnav #jCnt{text-align:center;font-size:14px}
+.jnav{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.jnav button{flex:none;white-space:nowrap;min-height:46px;padding:4px 14px;border-radius:999px;border:2px solid var(--line);background:var(--raise);color:var(--fg);font:inherit;font-weight:600;cursor:pointer}
+.jdots{display:flex;flex-wrap:wrap;gap:6px;direction:ltr}
+.jdots button{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);background:transparent;padding:0;font-size:11px;color:#fff;cursor:pointer;display:grid;place-items:center}
+.jdots button.s{border-color:transparent}
+.jdots button.me{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
+.jdots button.cur{transform:scale(1.25)}
+.jdots button:not(.s){color:var(--fg)}
+.ladlist summary{font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.rnd{display:grid;gap:8px;background:var(--raise);border-radius:var(--r-sm);padding:10px 14px}
+.rnd .rh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.rnd button{min-height:44px;padding:4px 16px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-weight:600;cursor:pointer}
+.rnd .rt{display:grid;gap:6px;justify-items:center;text-align:center}
+.rnd .rsec{font-size:56px;font-weight:700;line-height:1;color:var(--fg)}
+.rnd .rt.ok .rsec{color:var(--z2)}
+.rnd .rt.over .rsec{color:var(--z5)}
+.rnd #rndStop{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+#saveBtn{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.clamp:not(.full){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.more2{justify-self:start;align-self:start;min-height:36px;padding:2px 12px;margin-top:-4px;border-radius:999px;border:1.5px dashed var(--line);background:transparent;color:var(--muted);font:inherit;font-size:14px;cursor:pointer}
+/* vibe tabs */
+.vtb{position:sticky;top:calc(6px + env(safe-area-inset-top,0px));z-index:6;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:5px;border-radius:999px;background:color-mix(in srgb,var(--raise) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.vtb button{min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--fg);font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+.vtb button[aria-selected="true"]{background:var(--fg);color:var(--bg)}
+.vt-off{display:none!important}
+
+
+
+.ladder{gap:3px}
+.rung{grid-template-columns:44px 1fr;gap:8px;padding:3px 10px;min-height:32px}
+.rung .t{font-size:14px;padding:1px 0}
+.rung>div{display:flex;flex-wrap:nowrap;align-items:baseline;gap:0 6px;min-width:0}
+.rung b{font-size:15px;flex:none}
+.rung .kind{display:none}
+.rung small{display:block;flex:1;min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rung[aria-expanded="true"]>div{flex-wrap:wrap}
+.rung[aria-expanded="true"] small{white-space:normal;flex-basis:100%}
+.rung[aria-expanded="true"] .kind{display:inline}
+.rung .mineTag{font-size:11px;padding:0 6px}
+.rung .step{font-size:12px}
+.ladlist summary,.feeld summary{font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--muted);font-size:15px}
+.feeld{display:grid;gap:10px}
+.feeld[open]>summary{margin-bottom:8px}
+.rnd .rh{display:grid;grid-template-columns:56px 1fr 56px;align-items:center;gap:8px}
+.rnd .rh button{width:56px;height:56px;padding:0;font-size:28px;font-weight:700;border-radius:50%}
+.rnd .rh button:disabled{opacity:.35}
+.rnd .rl{display:grid;justify-items:center;line-height:1.1}
+.rnd .rl b{font-size:34px}
+.rnd #rndMsg{font-size:16px}
+.rnd #rndStop{min-height:48px;font-size:17px;padding:4px 22px}
+.eatTog .pow{font-weight:700;color:var(--accent);margin-inline-end:4px}
+.eatAct{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.eatAct .tps{display:flex;flex-wrap:wrap;gap:4px}
+.eatAct .tps span{font-size:14px;padding:2px 10px;border-radius:99px;background:var(--raise)}
+.eatAct button{flex:none;min-height:40px;padding:4px 14px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-size:15px;cursor:pointer}
+.eat.open .eatAct{display:none}
+.eat .past{padding:8px 12px;font-size:15px;gap:6px 10px}
+.eat .past button{min-height:38px;padding:2px 14px}
+
+
+@media (max-width:520px){.card{padding:16px}}
+details>summary{list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:"▾";margin-inline-start:auto;padding-inline-start:10px;color:var(--muted);font-size:15px;transition:transform var(--t2)}
+details[open]>summary::after{transform:rotate(180deg)}
+/* folds-only card = a list of rows, not a big box */
+.card.feel{padding:0 16px;gap:0}
+.feel>details>summary{min-height:54px;display:flex;align-items:center;font-size:17px;font-weight:600;color:var(--fg);cursor:pointer}
+.feel>details+details{border-top:1.5px solid var(--line)}
+.feel>details[open]{padding-bottom:14px}
+#mapCard{padding:0 16px}
+#mapCard>summary{min-height:56px;display:flex;align-items:center}
+#mapCard[open]{padding-bottom:16px}
+/* axis: controls and legend on top */
+.axh{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.axctl{display:grid;gap:6px}
+.axrow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-inline:-2px;padding:2px}
+.axrow::-webkit-scrollbar{display:none}
+.axrow button{flex:none;min-height:38px;padding:2px 14px;border-radius:999px;border:2px solid var(--line);background:var(--raise);color:var(--fg);font:inherit;font-size:15px;cursor:pointer;white-space:nowrap}
+.axrow button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.axrow.cl .lbl{flex:none;align-self:center;font-size:14px;color:var(--muted);padding-inline-end:2px}
+.axrow.cl button{font-size:14px;padding:2px 12px}
+.axrow.cl button b{font-weight:600}
+.zleg{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+.zleg button{border:0;border-radius:12px;padding:6px 2px;background:var(--c);color:var(--bg);font:inherit;cursor:pointer;display:grid;line-height:1.15;text-align:center;transition:transform var(--t2),opacity var(--t2)}
+.zleg button b{font-size:14px;font-weight:700}
+.zleg button span{font-size:12px;opacity:.9}
+.zleg:has([aria-pressed="true"]) button:not([aria-pressed="true"]){opacity:.4}
+.zleg button[aria-pressed="true"]{transform:scale(1.05);box-shadow:0 0 0 2px var(--fg)}
+.fine{font-size:13px;margin:0;line-height:1.35}
+/* tabs bar: stands out */
+.vtb{background:var(--surface);border:2px solid var(--line)}
+.vtb button{font-size:17px;font-weight:700}
+.vtb button[aria-selected="true"]{background:var(--accent)!important;color:var(--on-accent)!important}
+/* where to buy: a real tile */
+.shop{min-height:108px;grid-template-columns:auto 1fr auto;gap:14px;padding:16px 18px;padding-inline-start:24px;background:linear-gradient(120deg,color-mix(in srgb,var(--z2) 30%,var(--surface)),color-mix(in srgb,var(--z4) 26%,var(--surface)));border:2px solid color-mix(in srgb,var(--accent) 45%,var(--line))}
+.shop .sic{font-size:34px;line-height:1}
+.shop b{font-size:22px;font-weight:700}
+.shop small{font-size:15px}
+.shop .arr{width:48px;height:48px;font-size:20px}
+/* last time: one line */
+.eat .past{flex-wrap:nowrap;padding:4px 4px 4px 4px;padding-inline-start:12px;min-height:44px;font-size:15px}
+.eat .past>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eat .past button{flex:none;min-height:36px;padding:2px 16px;font-size:15px}
+
+.feel>details{border-radius:0}
+.axrow{overflow:visible}
+#kinds button{flex:1 1 auto;padding:2px 8px;font-size:14px}
+.axrow.cl{display:grid;grid-template-columns:auto repeat(3,1fr);gap:5px}
+.axrow.cl .lbl{font-size:12px;line-height:1.15}
+.axrow.cl button{display:grid;padding:3px 4px;line-height:1.15;border-radius:14px;white-space:nowrap}
+.axrow.cl button b{font-size:14px}
+.axrow.cl button span{font-size:12px;opacity:.85}
+
+#kinds{display:grid;grid-template-columns:.7fr 1fr 1.35fr 1.3fr;gap:4px}
+#kinds button{min-width:0;padding:2px 4px;font-size:13.5px;overflow:hidden;text-overflow:ellipsis}
+.axrow.cl{grid-template-columns:auto repeat(3,minmax(0,1fr))}
+</style>
+
+<div class="lava" aria-hidden="true"><i></i><i></i></div>
+<svg class="band" id="band" viewBox="0 0 400 56" preserveAspectRatio="none" aria-hidden="true"></svg>
+
+<div class="wrap" dir="rtl" lang="he">
+  <div class="head"><div><h1 id="title">סשן</h1></div><button class="ghost" type="button" id="themeBtn">אוטומטי</button></div>
+
+  <!-- ===== SESSION ===== -->
+  <main id="v-session" class="wrap" style="padding:0;gap:16px">
+    <div class="devs" id="devs" role="group" aria-label="מכשיר"></div>
+    <div class="conds" id="dopts" hidden></div>
+    <div class="cool" id="cool" hidden><span class="k">קירור</span><div class="conds" id="coolOpts" role="group" aria-label="קירור"></div><span class="k" id="coolHint"></span></div>
+
+    <section class="card readout" id="readout">
+      <div class="vapor" id="vapor" aria-hidden="true"></div>
+      <div class="k" id="setupLine"></div>
+      <div class="big ltr" id="big"></div>
+      <div class="sub" id="sub"></div>
+      <div class="track">
+        <div class="mine" id="mine">▼ הרגיל שלך</div>
+        <input type="range" id="rng" aria-label="ערך">
+        <div class="scale"><span id="lo"></span><span id="hi"></span></div>
+      </div>
+      <div class="wq ltr" id="wq"></div>
+      <div class="wax ltr" id="wax"><button type="button" id="wMinus" aria-label="פחות 5 וואט">−5</button><input type="range" id="wrng" min="30" max="100" step="5" aria-label="וואט"><button type="button" id="wPlus" aria-label="עוד 5 וואט">+5</button></div>
+      <div class="zone"><b id="zName"></b><span class="chip" id="zChip"></span></div>
+      <div class="sugg" id="sugg" hidden></div>
+      <div class="adj"><button type="button" id="softer">רך יותר</button><button type="button" id="stronger">חזק יותר</button></div>
+      <div class="conds" id="conds"></div>
+      <div class="hclock" id="hclock" hidden></div>
+      <div class="hotnote" id="hot" hidden>חם ומוגזם קצת. בפעם הבאה אפשר לקצר.</div>
+    </section>
+
+    <section class="card feel" id="feel">
+      <details class="feeld"><summary>טעם, אדים והשפעה בחום הזה</summary>
+      <div class="grid4">
+        <div><b>טעם</b><span id="fT"></span></div><div><b>אדים</b><span id="fV"></span></div>
+        <div><b>השפעה</b><span id="fE"></span></div><div><b>גרון ופרח</b><span id="fG"></span></div>
+      </div>
+      <div class="tip"><i></i><span id="tip"></span></div>
+      </details>
+      <details><summary>עוד טיפים</summary><ul id="tips"></ul></details>
+    </section>
+
+    <button class="primary" type="button" id="doneBtn">סיימתי, איך היה?</button>
+  </main>
+
+  <!-- ===== LOG ===== -->
+  <main id="v-log" hidden style="display:flex;flex-direction:column;gap:16px">
+    <section class="card" style="display:grid;gap:16px">
+      <div><div class="k">הסשן הזה</div><div style="font-weight:600;font-size:18px" id="logWhat"></div></div>
+      <div class="rnd" id="rnd"><div class="rh"><button type="button" id="rndMinus" aria-label="סיבוב אחד פחות">−</button><div class="rl"><span class="k">סיבוב של אותו ראש</span><b id="rndN">1</b></div><button type="button" id="rndGo" aria-label="עוד סיבוב">+</button></div>
+        <div class="rt" id="rndT" hidden><div class="rsec ltr" id="rndS">0s</div><div class="k" id="rndMsg"></div><button type="button" id="rndStop">הוצאתי</button></div></div>
+      <div class="q"><div class="k">טעם</div><div class="opts" data-q="taste"></div></div>
+      <div class="q"><div class="k">השפעה</div><div class="opts" data-q="effect"></div></div>
+      <div class="q"><div class="k">בפעם הבאה</div><div class="opts" data-q="next"></div></div>
+      <textarea id="note" placeholder="זן, מצב רוח, מה הרגשת אחרי שעה… (לא חובה)"></textarea>
+      <button class="primary" type="button" id="saveBtn">שמור</button>
+    </section>
+    <h2>היומן</h2>
+    <div class="entries" id="entries"></div>
+  </main>
+
+  <!-- ===== GEAR ===== -->
+  <main id="v-gear" hidden style="display:flex;flex-direction:column;gap:16px">
+    <a class="shop" href="#" onclick="try{parent.postMessage('tab:shops','*')}catch(e){};return false"><i class="wisp" aria-hidden="true" style="--o:.12;--dx:-12px"></i><i class="wisp" aria-hidden="true" style="--o:.09;--dx:14px"></i><span class="sic" aria-hidden="true">🛒</span><span><b>איפה קונים ציוד</b><small>102 קישורים ו-30 חנויות</small></span><span class="arr" aria-hidden="true">←</span></a>
+    <section class="card" style="display:grid;gap:16px">
+      <h2>ה-Tempest שלך</h2>
+      <div class="q"><div class="k">כיפה</div><div class="seg" id="capSeg"></div></div>
+      <div class="q"><div class="k">כדוריות</div><div class="seg" id="ballSeg"></div></div>
+      <div class="q"><div class="k">קערה</div><div class="seg" id="bowlSeg"></div></div>
+    </section>
+    <details class="card"><summary style="font-weight:600;color:var(--fg);font-size:17px">איך יודעים מה יש לי?</summary>
+      <div class="id" style="margin-top:8px">
+        <p><b>כדוריות:</b> שוקלים הכל על משקל תכשיטים. בערך 3.5 גרם זירקוניה, 2.2 רובי, 1.8 סיליקון קרביד, 1.1 קוורץ, 4.6 נירוסטה.</p>
+        <p><b>קערה:</b> מילוי רגיל: 0.1 גרם = 0.6cc, 0.15 = 0.9cc, 0.2 = 1.2cc.</p>
+        <p><b>עומק:</b> ב-Wand הזכוכית בין שני הקווים האדומים. ב-YLL ספייסר C בגובה 3 מ"מ על הפד.</p>
+      </div>
+    </details>
+    <section class="card" style="display:grid;gap:16px">
+      <h2>DynaVap</h2>
+      <div class="q"><div class="k">דגם</div><div class="seg" id="dmSeg"></div></div>
+    </section>
+    <section style="display:grid;gap:10px"><h2 id="tblTitle"></h2><div class="tbl" id="tbl"></div></section>
+    <section style="display:grid;gap:10px"><h2>YLL 3.0 ל-DynaVap (וואט)</h2><div class="tbl" id="tblD"></div></section>
+    <details class="card" id="backup"><summary style="font-weight:600;color:var(--fg);font-size:17px">גיבוי והעברה</summary>
+      <div style="display:grid;gap:10px;margin-top:8px">
+        
+        <p class="k" style="margin:0">היומן נשמר רק בטלפון הזה. כדי להעביר אותו למכשיר אחר או לשמור גיבוי: מעתיקים את הטקסט ושומרים אותו (פתק, וואטסאפ לעצמך). בצד השני מדביקים ולוחצים "ייבא". ניסיונות שכבר קיימים לא יוכפלו.</p>
+        <textarea id="io" class="ltr" style="font-size:13px;min-height:100px" aria-label="טקסט לייצוא או ייבוא"></textarea>
+        <div class="conds"><button type="button" id="ioExp">העתק ייצוא</button><button type="button" id="ioImp">ייבא</button><span class="k" id="ioMsg"></span></div>
+      </div>
+    </details>
+    <p class="k">מקורות: המדריך של MAD ל-Tempest 2, Vapochecker, התמיכה של DynaVap. תיאורי הטעם הם הערכה.</p>
+  </main>
+
+  <!-- ===== VIBE ===== -->
+  <main id="v-vibe" hidden style="display:flex;flex-direction:column;gap:16px">
+    <section class="card vhero" id="vheroTop"></section>
+    <a class="shop" href="#" onclick="try{parent.postMessage('tab:shops','*')}catch(e){};return false"><i class="wisp" aria-hidden="true" style="--o:.12;--dx:-12px"></i><i class="wisp" aria-hidden="true" style="--o:.09;--dx:14px"></i><span class="sic" aria-hidden="true">🛒</span><span><b>איפה קונים ציוד</b><small>102 קישורים ו-30 חנויות</small></span><span class="arr" aria-hidden="true">←</span></a>
+
+    <section class="card" style="display:grid;gap:12px">
+      <h2>איך יצא הפרח?</h2>
+      <p class="k" style="margin:0">פותחים את הקערה אחרי הסשן ולוחצים על הצבע הכי קרוב.</p>
+      <div class="buds" id="buds"></div>
+      <div class="budAdvice" id="budAdvice"></div>
+    </section>
+
+    <section class="card" style="display:grid;gap:12px">
+      <div class="axh"><h2>מה משתחרר בכל חום</h2><span class="k" id="axN"></span></div>
+      <div class="axctl"><div class="axrow" id="kinds"></div><div class="axrow cl" id="climbs"></div></div>
+      <div class="zleg" id="zleg"></div>
+      <div class="ladwrap"><div class="therm" id="therm"></div><div class="ladder" id="ladder"></div></div>
+      <p class="k fine">הטמפרטורות מקורבות, כמו בטבלאות האידוי. ב-Tempest אין מדחום, אז "הסשן שלך" הוא הערכה. לחיצה על חומר פותחת אותו.</p>
+    </section>
+
+
+    <section class="card" style="display:grid;gap:12px">
+      <div class="head"><h2>מה לשים ברקע</h2><button class="ghost" type="button" id="shuffle">↻ ערבב</button></div>
+      <div class="k" id="moodWhy"></div>
+      <div class="vtabs" id="vtabs"></div>
+      <div class="albums" id="albums"></div>
+    </section>
+    <details class="card" id="mapCard"><summary style="font-weight:600;color:var(--fg);font-size:17px">המפה שלך: כל השילובים של וואט ושניות</summary>
+      <div style="display:grid;gap:12px;margin-top:8px">
+      <p class="k" style="margin:0">כל השילובים של וואט ושניות ל-Tempest שלך. ★ = יצא מעולה, • = כבר ניסית. לחיצה על משבצת טוענת אותה לסשן.</p>
+      <div class="mapwrap"><div class="map ltr" id="map"></div></div>
+      <div class="maplegend" id="mapLegend"></div>
+      </div>
+    </details>
+  </main>
+</div>
+
+<nav dir="rtl" aria-label="מסכים"><div>
+  <button type="button" data-v="session" aria-current="page"><span><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5c0 1.4 3.6 2.5 8 2.5s8-1.1 8-2.5"/><path d="M4 18.5c1.2-1.8 4.2-2.8 8-2.8s6.8 1 8 2.8"/><path d="M9.5 13c-1.6-1.4 1.6-2.6 0-4.2s1.6-2.6 0-4.3"/><path d="M14.5 13c-1.6-1.4 1.6-2.6 0-4.2s1.6-2.6 0-4.3"/></svg></span>סשן</button>
+  <button type="button" data-v="log"><span><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-9"/><path d="M12 12C11.5 7 8.5 4 4 4c0 4.5 3 7.8 8 8z"/><path d="M12 15c.4-4 3.4-6.6 8-6.6-.2 4-3.3 6.6-8 6.6z"/></svg></span>איך היה?</button>
+  <button type="button" data-v="vibe"><span><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.3 3h5.4"/><path d="M9.6 3 7.2 15.5h9.6L14.4 3"/><path d="M7.2 15.5 6.4 19h11.2l-.8-3.5"/><path d="M8.5 21.5h7"/><circle cx="12.4" cy="11" r="1.7"/><circle cx="11" cy="6.6" r="1"/></svg></span>וייב</button>
+  <button type="button" data-v="gear"><span>⚙</span>הציוד שלי</button>
+</div></nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+// ---------- real data (from the current calculator) ----------
+const BALLS=[{id:"sscore",name:"ליבת נירוסטה",g:5.4},{id:"ss",name:"נירוסטה",g:4.6},{id:"zr",name:"זירקוניה",g:3.5},{id:"ruby",name:"רובי",g:2.2},{id:"ticore",name:"ליבת טיטניום",g:3.0},{id:"sic",name:"סיליקון קרביד",g:1.8},{id:"quartz",name:"קוורץ",g:1.1}];
+const YLL={ss:{sscore:[[60,60],[52,57],[40,43]],ss:[[60,60],[50,55],[38,42]],zr:[[55,60],[46,50],[35,38]],ruby:[[55,60],[46,50],[35,38]],ticore:[[55,60],[44,48],[33,36]],sic:[[52,57],[40,45],[31,34]],quartz:[[50,54],[39,43],[29,32]]},
+ ti:{sscore:[[52,57],[41,46],[31,35]],ss:[[49,54],[38,43],[29,32]],zr:[[45,50],[35,40],[27,30]],ruby:[[45,50],[35,40],[27,30]],ticore:[[52,57],[33,38],[25,28]],sic:[[40,45],[31,36],[24,27]],quartz:[[39,43],[30,35],[23,26]]}};
+const WAND={ss:{sscore:370,ss:360,zr:340,ruby:340,ticore:330,sic:320,quartz:310},ti:{sscore:330,ss:320,zr:280,ruby:280,ticore:270,sic:260,quartz:250}};
+// YLL watts for DynaVap: [taste, balanced, clouds] (Vapochecker)
+const DYNA={omni:[[45,55],[55,65],[70,80]],m:[[55,60],[65,75],[80,90]]};
+const DMODEL={omni:"Omni (טיטניום)",m:"M7 / M Plus / B"};
+const STYLES=["טעם","מאוזן","עננים"];
+const WI=[60,80,100];
+// cooling = what the vapor passes through on the way out (J-Hook / bubbler). A separate axis from heating: it never changes the setting.
+const COOL=[["none","בלי"],["jhook","J-Hook"],["bub","באבלר"]];
+const coolName=k=>({jhook:"J-Hook",bub:"באבלר"})[k]||"";
+const COOL_HINT={jhook:"צינור זכוכית בלי מים: מקרר באוויר, משיכה קלה. ההגדרה לא משתנה.",bub:"דרך מים: הקירור הכי חזק, משיכה כבדה יותר, וטעם קצת פחות חד. ההגדרה לא משתנה."};
+let PERSONAL=false;
+const ZONES=[
+ {name:"חלש מדי",chip:"מתחת לטווח",t:"עשבוני ומימי, כמעט בלי טעם.",v:"דלילים, בעיקר אדי מים.",e:"כמעט לא מורגש.",g:"רך מאוד. הפרח נשאר ירוק."},
+ {name:"קלייה קלה",chip:"קצת מתחת",t:"טרפנים קלים: אורן, הדרים, מתוק.",v:"דקים, ענן קטן.",e:"ראש צלול ועדין.",g:"רך. ירוק-זהוב."},
+ {name:"טעם",chip:"בטווח, צד נמוך",t:"טעם מלא וברור של הזן.",v:"בינוניים ונעימים.",e:"מרומם וצלול, קצת גוף.",g:"רך. הפרח זהוב."},
+ {name:"מאוזן ומלא",chip:"בטווח, צד גבוה",t:"עמוק: לבנדר, תבלין, קצת קלוי.",v:"סמיכים, עננים יפים.",e:"ראש וגם גוף.",g:"טיפה חם. חום בהיר."},
+ {name:"חם",chip:"קצת מעל",t:"קלוי, פופקורן, פלפל שחור.",v:"כבדים ומהירים.",e:"כבד וגופני, מרדים.",g:"יבש וחריף. חום כהה."},
+ {name:"סכנת בעירה",chip:"הרבה מעל",t:"שרוף ומר.",v:"עשן ולא אדים.",e:"מכה חזקה, קשה לשליטה.",g:"מגרד. זה כבר מוגזם."}];
+function zi(x,lo,hi){const sp=Math.max(2,hi-lo),mid=(lo+hi)/2;if(x<lo-sp*1.6)return 0;if(x<lo)return 1;if(x<=mid)return 2;if(x<=hi)return 3;if(x<=hi+sp*1.6)return 4;return 5;}
+
+// ---------- state ----------
+const DEVS={yll:{name:"Tempest · YLL"},wand:{name:"Tempest · Wand"},dyna:{name:"DynaVap · YLL"},dwand:{name:"DynaVap · Wand"}};
+let MINE={yll:{w:-1,s:-1},wand:null,dyna:null};
+let S={dev:"yll",cap:"ti",ball:"zr",bowl:"0.9",w:PERSONAL?60:80,dmodel:"omni",style:0,val:{yll:PERSONAL?45:38,wand:280,dyna:50},cond:{warm:false,cold:false,bat:false},cool:"none",theme:"auto"};
+let LOG=[];
+let KEY=PERSONAL?"kamaHam":"kamaHamFriends";
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){S=Object.assign(S,s.S);S.val=Object.assign({yll:45,wand:280,dyna:50},S.val);LOG=s.LOG||[];}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,LOG}))}catch(e){}};
+
+// YLL seconds at any wattage: linear between the 60/80/100 W table rows, constant energy below 60 W (same as the current calculator)
+function rangeAt(W,cap=S.cap,ball=S.ball){const p=YLL[cap][ball];let lo,hi;
+  if(W>=80){const t=(W-80)/20;lo=p[1][0]+t*(p[2][0]-p[1][0]);hi=p[1][1]+t*(p[2][1]-p[1][1]);}
+  else if(W>=60){const t=(W-60)/20;lo=p[0][0]+t*(p[1][0]-p[0][0]);hi=p[0][1]+t*(p[1][1]-p[0][1]);}
+  else{lo=p[0][0]*60/W;hi=p[0][1]*60/W;}
+  return [Math.round(lo),Math.round(hi)];}
+// range for the current device, after conditions
+function spec(){
+  const d=S.dev,c=S.cond;
+  if(d==="yll"){let [lo,hi]=rangeAt(S.w);if(c.warm){lo=Math.max(10,lo-12);hi=Math.max(10,hi-8);}
+    return {lo,hi,min:10,max:60,step:1,unit:" s",fmt:v=>`${S.w}W · ${v}s`,stepAdj:2,sub:`הטווח: <span class="ltr">${lo}–${hi}</span> שניות${lo>60?" · בהספק הזה גם 60 שניות, המקסימום של הטיימר, לא מספיקות. צריך להעלות וואט.":""}`,mine:(S.w===MINE.yll.w&&!c.warm)?MINE.yll.s:null};}
+  if(d==="wand"){let t=WAND[S.cap][S.ball];if(c.bat)t+=10;if(c.cold)t+=15;
+    return {lo:t-5,hi:t+5,min:t-60,max:t+60,step:5,unit:"°",fmt:v=>`${v}°`,stepAdj:10,sub:`הטבלה: <span class="ltr">${t}°</span> · מחממים עד Timeout`,mine:(MINE.wand&&!c.bat&&!c.cold&&S.cap==="ti")?MINE.wand:null};}
+  if(d==="dyna"){const [lo,hi]=DYNA[S.dmodel][S.style];
+    return {lo,hi,min:30,max:100,step:5,unit:"W",fmt:v=>`${v}W`,stepAdj:5,sub:`הטווח ל${STYLES[S.style]}: <span class="ltr">${lo}–${hi}W</span> · עד הקליק`,mine:(MINE.dyna&&S.dmodel==="omni"&&S.style===0)?MINE.dyna:null};}
+  return null; // DynaVap in the Wand: no table, depth decides the heat
+}
+const TIPS={
+ yll:["להתחיל מהמספר הנמוך בטווח ולהעלות 2–3 שניות בכל פעם.","מורידים הספק? מאריכים זמן. מעלים הספק? מקצרים.","ספייסר C בגובה 3 מ\"מ על הפד, לוחצים למטה כשהמחמם כבוי.","הספק נמוך = חימום אחיד יותר. טוב לשאיפות קצרות."],
+ wand:["מחממים עד Timeout, לא לפי הקליקים של ה-Wand.","רוצים חזק יותר? +10°, או המתאם מילימטר עמוק יותר.","סוללה מלאה = בערך 10–15 חימומים.","מתאם V2 מפלסטיק: בערך 20° פחות."],
+ dyna:["חימום ראשון: 2–3 שניות אחרי הקליק. חימום חוזר: לעצור בקליק. אחרון: 3–5 שניות אחרי.","טעם שרוף? להוריד 10W. אדים דלילים? להעלות 10W ולחכות 2 שניות אחרי הקליק.","עומק: הכיפה עד חצי ליומיום. עמוק = חם יותר, רדוד = עדין יותר.","אין קליק? לפחות 50W, והכיפה בפנים עד הסוף.","הסוללות נגמרות מהר? 70–80W במקום 100W."],
+ dwand:["את החום קובע העומק: נמוך = חם יותר. שורף לפני הקליק? להרים. קליק בלי אדים? להוריד.","5 לחיצות להדליק עם המתאם של DynaVap. בלי מתאם: 2 לחיצות, ומסובבים ביד בתוך הסליל.","בלי מתאם מכניסים רק את הכיפה, לא את הגוף.","מוציאים בקליק, לא סומכים על ה-Wand שיזהה אותו. חימום חוזר רק אחרי קליק הקירור.","המתאם של ה-Tempest לא מתאים ל-DynaVap (הוא לקוטר 14 מ\"מ)."]};
+const bowlTip=()=>S.dev==="yll"||S.dev==="wand"?(S.bowl==="0.6"?"קערה קטנה: להתחיל בצד הנמוך של הטווח (כיוון שלנו, לא של MAD).":S.bowl==="1.2"?"קערה גדולה: להתחיל בצד הגבוה ולערבב בין חימומים (כיוון שלנו, לא של MAD).":null):null;
+
+// ---------- render session ----------
+const conds=()=>S.dev==="wand"?[["bat","סוללה חלשה"],["cold","קר בחוץ"],["warm","כיפה חמה"]]:[["warm","כיפה חמה"]];
+function renderSession(){
+  $("#devs").innerHTML=Object.entries(DEVS).map(([k,d])=>`<button type="button" data-d="${k}" aria-pressed="${k===S.dev}">${d.name}</button>`).join("");
+  const isD=S.dev==="dyna"||S.dev==="dwand";
+  $("#dopts").hidden=S.dev!=="dyna";
+  const tem=S.dev==="yll"||S.dev==="wand";$("#cool").hidden=!tem;
+  if(tem){$("#coolOpts").innerHTML=COOL.map(([k,n])=>`<button type="button" data-cool="${k}" aria-pressed="${(S.cool||"none")===k}">${n}</button>`).join("");$("#coolHint").textContent=COOL_HINT[S.cool]||"";}
+  $("#dopts").innerHTML=Object.keys(DMODEL).map(k=>`<button type="button" data-dm="${k}" aria-pressed="${S.dmodel===k}">${k==="omni"?"Omni":"M / B"}</button>`).join("")+STYLES.map((n,i)=>`<button type="button" data-st="${i}" aria-pressed="${S.style===i}">${n}</button>`).join("");
+  const sp=spec(), r=$("#rng");
+  // DynaVap in the Wand: guidance only, no number to tune
+  ["#feel","#sugg",".adj","#conds"].forEach(q=>$(q).hidden=!sp);
+  if(!sp){$("#setupLine").textContent="DynaVap · Wand";$("#big").textContent="גבוה";$("#sub").textContent="המספר רק כדי שלא ייכבה לפני הקליק. את החום קובע העומק.";
+    $("#readout").classList.remove("hot");$("#hot").hidden=true;vapor(2);setZone(2);
+    $("#tip").textContent=TIPS.dwand[0];$("#tips").innerHTML=TIPS.dwand.slice(1).map(t=>`<li>${t}</li>`).join("");
+    $("#feel").hidden=false;$(".track").hidden=$(".zone").hidden=$(".grid4").hidden=$("#wq").hidden=$("#wax").hidden=true;return;}
+  $(".track").hidden=$(".zone").hidden=$(".grid4").hidden=false;
+  let v=S.val[S.dev]; v=Math.max(sp.min,Math.min(sp.max,v));
+  r.min=sp.min;r.max=sp.max;r.step=sp.step;r.value=v;
+  $("#setupLine").textContent=isD?`DynaVap ${DMODEL[S.dmodel]} · ${STYLES[S.style]}`:`כיפת ${S.cap==="ti"?"טיטניום":"נירוסטה"} · ${BALLS.find(b=>b.id===S.ball).name} · ${S.bowl}cc`;
+  $("#big").textContent=sp.fmt(v); $("#sub").innerHTML=sp.sub;
+  $("#lo").textContent=sp.min+sp.unit;$("#hi").textContent=sp.max+sp.unit;
+  $("#wq").hidden=S.dev!=="yll";$("#wax").hidden=S.dev!=="yll";$("#wrng").value=S.w;
+  $("#wq").innerHTML=WI.map(w=>`<button type="button" data-w="${w}" aria-pressed="${w===S.w}">${w}W</button>`).join("");
+  $("#conds").innerHTML=conds().map(([k,n])=>`<button type="button" data-c="${k}" aria-pressed="${!!S.cond[k]}">${n}</button>`).join("");
+  // heat gradient
+  const stops=[];let prev=-1,start=sp.min;
+  for(let x=sp.min;x<=sp.max+sp.step;x+=sp.step){const k=x<=sp.max?zi(x,sp.lo,sp.hi):-2;if(k!==prev){if(prev>=0)stops.push(`var(--z${prev}) ${((start+x-sp.step)/2-sp.min)/(sp.max-sp.min)*100}%`);prev=k;start=x;}}
+  r.style.setProperty("--grad",`linear-gradient(90deg,${stops.join(",")})`);
+  const m=$("#mine");m.hidden=sp.mine==null;if(sp.mine!=null)m.style.left=`calc(18px + ${(sp.mine-sp.min)/(sp.max-sp.min)} * (100% - 36px))`;
+  const i=zi(v,sp.lo,sp.hi),z=ZONES[i];
+  $("#zName").textContent=z.name;const c=$("#zChip");c.textContent=z.chip;c.style.background=`var(--z${i})`;
+  $("#fT").textContent=z.t;$("#fV").textContent=z.v;$("#fE").textContent=z.e;$("#fG").textContent=z.g;
+  const ro=$("#readout");ro.style.setProperty("--heat",`color-mix(in srgb,var(--z${i}) ${i>=4?34:20}%,transparent)`);ro.classList.toggle("hot",i>=4);$("#hot").hidden=i<4;$("#hot").textContent=i===5?"זה כבר מוגזם, קרוב לבעירה. כדאי לקצר.":"חם ומוגזם קצת. בפעם הבאה אפשר לקצר.";
+  vapor(i);setZone(i);
+  const tips=TIPS[S.dev];$("#tip").textContent=S.cond.warm?(S.dev==="yll"?"כיפה חמה: הורדתי 8–12 שניות מהטווח.":S.dev==="wand"?"כיפה חמה: אין תיקון רשמי. להתחיל 10–20° נמוך יותר.":"כיפה חמה: לעצור בקליק, לא אחריו."):(bowlTip()||tips[0]);
+  $("#tips").innerHTML=tips.slice(bowlTip()&&!S.cond.warm?0:1).map(t=>`<li>${t}</li>`).join("");
+  $("#mine").textContent=PERSONAL?"▼ הרגיל שלך":"▼";
+  // suggestion from the last real log entry for this device
+  const last=LOG.filter(e=>e.dev===S.dev).sort((a,b)=>b.date.localeCompare(a.date))[0], sg=$("#sugg");
+  if(last&&last.next){const d=last.next==="יותר חום"?1:last.next==="פחות חום"?-1:0;const target=last.v+d*sp.stepAdj;
+    const fmtd=fmt(last.date);
+    if(target!==v){sg.hidden=false;sg.innerHTML=`<span>ב-${fmtd} כתבת "${last.next}". מציע <b class="ltr">${sp.fmt(target)}</b>${last.ex?' <span class="ex">דוגמה</span>':""}</span><button type="button" id="take" data-v="${target}">קח את זה</button>`;}
+    else{sg.hidden=false;sg.innerHTML=`<span>זה בדיוק מה שתכננת אחרי ${fmtd} ✓</span>`;}
+  } else sg.hidden=true;
+}
+function setVal(v){S.val[S.dev]=+v;save();renderSession();}
+$("#devs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.dev=b.dataset.d;save();renderSession();}});
+$("#coolOpts").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.cool=b.dataset.cool;save();renderSession();}});
+$("#dopts").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.dm)S.dmodel=b.dataset.dm;else S.style=+b.dataset.st;const sp=spec();S.val.dyna=Math.round((sp.lo+sp.hi)/2/5)*5;save();renderSession();});
+// change the wattage and keep the same relative place in the seconds range (same feel at the new power)
+function setW(w){w=Math.max(30,Math.min(100,Math.round(w/5)*5));
+  const old=spec(),rel=Math.max(-.6,Math.min(1.6,(S.val.yll-old.lo)/Math.max(1,old.hi-old.lo)));S.w=w;const n=spec();
+  S.val.yll=Math.max(10,Math.min(60,Math.round(n.lo+rel*(n.hi-n.lo))));save();renderSession();}
+$("#wq").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setW(+b.dataset.w);});
+$("#wrng").addEventListener("input",e=>setW(+e.target.value));
+$("#wMinus").addEventListener("click",()=>setW(S.w-5));
+$("#wPlus").addEventListener("click",()=>setW(S.w+5));
+$("#conds").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.c;S.cond[k]=!S.cond[k];
+  if(S.dev==="wand"&&(k==="bat"||k==="cold"))S.val.wand+=(S.cond[k]?1:-1)*(k==="bat"?10:15);
+  if(S.dev==="yll"&&k==="warm")S.val.yll+=S.cond[k]?-10:10;save();renderSession();});
+$("#rng").addEventListener("input",e=>setVal(e.target.value));
+$("#softer").addEventListener("click",()=>{const sp=spec();setVal(Math.max(sp.min,S.val[S.dev]-sp.stepAdj));});
+$("#stronger").addEventListener("click",()=>{const sp=spec();setVal(Math.min(sp.max,S.val[S.dev]+sp.stepAdj));});
+$("#sugg").addEventListener("click",e=>{const b=e.target.closest("#take");if(b)setVal(b.dataset.v);});
+$("#doneBtn").addEventListener("click",()=>{ if(S.dev==="yll"||S.dev==="wand"){S.lastHeat=Date.now();save();} go("log"); });
+
+// ---------- vapor + band ----------
+let lastV=-1;
+function vapor(i){if(i===lastV)return;lastV=i;const n=[1,2,4,6,9,12][i],o=[.08,.1,.14,.17,.2,.22][i],w=i===5?"color-mix(in srgb,var(--fg) 30%,#555)":"var(--fg)";
+  let h="";for(let k=0;k<n;k++)h+=`<i style="inset-inline-start:${8+Math.random()*80}%;--d:${5+Math.random()*4}s;--dl:${-Math.random()*8}s;--dx:${-30+Math.random()*60}px;--o:${o};--wisp:${w}"></i>`;$("#vapor").innerHTML=h;}
+let curZ=2,wts=[1,1,3.2,1,1,1],t0=0;const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function setZone(i){curZ=i;if(still){wts=wts.map((_,k)=>k===i?3.2:1);band();}}
+function band(){const N=6,base=56,sum=wts.reduce((a,b)=>a+b,0);let y=0,out="";
+  for(let i=0;i<N;i++){const h=wts[i]/sum*base,ph=i*.9+t0;let d="";for(let x=0;x<=400;x+=10)d+=`${x?"L":"M"}${x},${(y+Math.sin(x/38+ph)*4).toFixed(1)} `;
+    for(let x=400;x>=0;x-=10)d+=`L${x},${(y+h+Math.sin(x/38+ph+.9)*4+(i===N-1?20:0)).toFixed(1)} `;out+=`<path d="${d}Z" style="fill:var(--z${i})"/>`;y+=h;}
+  $("#band").innerHTML=out;}
+function loop(ts){t0=ts/2600;for(let k=0;k<6;k++){const g=k===curZ?3.2:1;wts[k]+=(g-wts[k])*.08;}band();if(!still)setTimeout(()=>requestAnimationFrame(loop),50);}
+
+// ---------- log ----------
+const Q={taste:["חלש","טוב","מעולה","חריף","שרוף"],effect:["חלשה","נעימה","חזקה","יותר מדי"],next:["פחות חום","אותו דבר","יותר חום"]};
+let ans={};
+const fmtEntry=e=>e.dev==="yll"?`${e.w}W · ${e.v}s`:e.dev==="wand"?`${e.v}°`:e.dev==="dyna"?`${e.v}W`:"עומק";
+function renderLog(){
+  const sp=spec(),tc=(S.dev==="yll"||S.dev==="wand")&&coolName(S.cool);$("#logWhat").innerHTML=`<span class="ltr">${DEVS[S.dev].name}</span>${sp?` · <span class="ltr">${sp.fmt(S.val[S.dev])}</span>`:""}${tc?` · דרך <span class="ltr">${tc}</span>`:""}`;
+  $$(".opts").forEach(el=>{const q=el.dataset.q;el.innerHTML=Q[q].map(o=>`<button type="button" data-o="${o}" aria-pressed="${ans[q]===o}">${o}</button>`).join("");});
+  const list=[...LOG].sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0));
+  if(!list.length){$("#entries").innerHTML=`<div class="entry" style="grid-template-columns:1fr"><div><div class="what">עוד אין ניסיונות</div><div class="meta">אחרי סשן עונים כאן על שלוש שאלות. בפעם הבאה מסך הסשן כבר יציע הגדרה לפי מה שכתבת.</div></div></div>`;return;}
+  $("#entries").innerHTML=list.map(e=>{const zc=e.taste==="שרוף"?5:e.taste==="חריף"?4:e.taste==="חלש"?1:e.next==="יותר חום"?2:3;
+    const f=fmtEntry(e);
+    return `<div class="entry"><span class="dot" style="background:var(--z${zc})"></span><div><div class="what"><span class="ltr">${f}</span>${e.ex?'<span class="ex">דוגמה</span>':""}</div><div class="meta">${fmt(e.date)}${e.round>1?` · סיבוב ${e.round}`:""} · <span class="ltr">${DEVS[e.dev].name}</span>${coolName(e.cool)?` · דרך <span class="ltr">${coolName(e.cool)}</span>`:""} · ${[e.taste,e.effect,e.next].filter(Boolean).join(" · ")}</div></div><button type="button" data-load="${e.id}">שוב</button></div>`}).join("");
+}
+$("#v-log").addEventListener("click",e=>{const o=e.target.closest(".opts button");if(o){const q=o.parentElement.dataset.q;ans[q]=ans[q]===o.dataset.o?undefined:o.dataset.o;renderLog();return;}
+  const l=e.target.closest("[data-load]");if(l){const en=LOG.find(x=>x.id===l.dataset.load);S.dev=en.dev;if(en.w)S.w=en.w;if(en.v!=null)S.val[en.dev]=en.v;
+    ["cap","ball","dmodel","style","cool"].forEach(k=>{if(en[k]!=null)S[k]=en[k];});save();go("session");toast("ההגדרה נטענה");}});
+$("#saveBtn").addEventListener("click",()=>{const d=new Date();const iso=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  LOG.push({id:"t"+Date.now(),ts:Date.now(),date:iso,dev:S.dev,w:S.dev==="yll"?S.w:null,v:S.dev==="dwand"?null:S.val[S.dev],cap:S.cap,ball:S.ball,dmodel:S.dmodel,style:S.style,cool:(S.dev==="yll"||S.dev==="wand")?(S.cool||"none"):null,...ans,note:$("#note").value.trim()});
+  ans={};$("#note").value="";save();renderLog();toast("נשמר. בפעם הבאה אציע לפי זה");});
+
+// ---------- gear ----------
+function renderGear(){
+  $("#capSeg").innerHTML=[["ti","טיטניום","ברירת מחדל: זירקוניה"],["ss","נירוסטה","ברירת מחדל: קוורץ"]].map(([k,n,s])=>`<button type="button" data-cap="${k}" aria-pressed="${S.cap===k}">${n}<small>${s}</small></button>`).join("");
+  $("#ballSeg").innerHTML=BALLS.map(b=>`<button type="button" data-ball="${b.id}" aria-pressed="${S.ball===b.id}">${b.name}<small class="ltr">${b.g}g</small></button>`).join("");
+  $("#bowlSeg").innerHTML=[["0.6","~0.1g"],["0.9","~0.15g"],["1.2","~0.2g"]].map(([k,g])=>`<button type="button" data-bowl="${k}" aria-pressed="${S.bowl===k}"><span class="ltr">${k}cc</span><small class="ltr">${g}</small></button>`).join("");
+  const capN=S.cap==="ti"?"טיטניום":"נירוסטה";
+  $("#tblTitle").textContent=`YLL 3.0, כיפת ${capN} (שניות)`;
+  $("#dmSeg").innerHTML=Object.entries(DMODEL).map(([k,n])=>`<button type="button" data-dm="${k}" aria-pressed="${S.dmodel===k}"><span class="ltr">${n}</span><small>${k==="omni"?"כיפת טיטניום, מתחממת מהר":"נירוסטה"}</small></button>`).join("");
+  $("#tblD").innerHTML=`<table><thead><tr><th>דגם</th><th>טעם</th><th>מאוזן</th><th>עננים</th></tr></thead><tbody>${Object.entries(DYNA).map(([k,r])=>`<tr class="${k===S.dmodel?"hl":""}"><td><span class="ltr">${DMODEL[k]}</span></td>${r.map(x=>`<td><span class="ltr">${x[0]}–${x[1]}</span></td>`).join("")}</tr>`).join("")}<tr><td><span class="ltr">VonG</span></td><td><span class="ltr">55–60</span></td><td><span class="ltr">65–70</span></td><td><span class="ltr">75–85</span></td></tr></tbody></table>`;
+  $("#tbl").innerHTML=`<table><thead><tr><th>כדוריות</th><th>60W</th><th>80W</th><th>100W</th><th>Wand</th></tr></thead><tbody>${BALLS.map(b=>`<tr class="${b.id===S.ball?"hl":""}"><td>${b.name}</td>${YLL[S.cap][b.id].map(r=>`<td><span class="ltr">${r[0]===r[1]?r[0]:r[0]+"–"+r[1]}</span></td>`).join("")}<td><span class="ltr">${WAND[S.cap][b.id]}°</span></td></tr>`).join("")}</tbody></table>`;
+}
+$("#v-gear").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.cap)S.cap=b.dataset.cap;else if(b.dataset.ball)S.ball=b.dataset.ball;else if(b.dataset.bowl)S.bowl=b.dataset.bowl;else if(b.dataset.dm)S.dmodel=b.dataset.dm;else return;save();renderGear();});
+// backup: export / import the log as JSON text
+$("#ioExp").addEventListener("click",()=>{const t=JSON.stringify({app:"kama-ham",v:1,entries:LOG});$("#io").value=t;
+  const ok=()=>{$("#ioMsg").textContent="הועתק";},sel=()=>{$("#io").select();$("#ioMsg").textContent="מסומן, אפשר להעתיק";};
+  try{navigator.clipboard.writeText(t).then(ok,sel);}catch(e){sel();}});
+$("#ioImp").addEventListener("click",()=>{try{const d=JSON.parse($("#io").value);const arr=Array.isArray(d)?d:d.entries;if(!Array.isArray(arr))throw 0;
+  const ids=new Set(LOG.map(e=>e.id));let n=0;arr.forEach(e=>{if(e&&e.id&&e.dev&&!ids.has(e.id)){LOG.push(e);n++;}});save();$("#ioMsg").textContent=n?`נוספו ${n} ניסיונות`:"אין ניסיונות חדשים";}
+  catch(e){$("#ioMsg").textContent="הטקסט לא נקרא. צריך להדביק בדיוק את מה שיצא מ\"העתק ייצוא\".";}});
+
+// ---------- vibe ----------
+const BUDS=[
+ {c:"#6f9a3a",n:"ירוק",a:"חלש מדי. בפעם הבאה: עוד 3–5 שניות, או לערבב ולחמם שוב."},
+ {c:"#a7a63e",n:"ירוק-זהוב",a:"קלייה קלה, טעם מקסימלי. אם רצית יותר השפעה: עוד 2 שניות."},
+ {c:"#c9a44a",n:"זהוב",a:"בדיוק בטווח. ההגדרה הזאת עובדת, שווה לסמן אותה ביומן."},
+ {c:"#a87843",n:"חום בהיר",a:"מאוזן ומלא. זה הסוף הטוב של סשן. אפשר לשמור את הצ'יל לבישול."},
+ {c:"#6b4626",n:"חום כהה",a:"מיצוי מלא: עוצמה על חשבון טעם. זה צבע טוב להגיע אליו. רוצים יותר טעם בפעם הבאה? 2–3 שניות פחות, או וואט נמוך יותר."},
+ {c:"#2a1d16",n:"שחור",a:"רגע לפני שחור זה מיצוי מקסימלי של הפרח, בחירה של עוצמה על חשבון טעם. שחור ממש כבר נשרף: בפעם הבאה לקצר קצת ולבדוק את גובה הספייסר."}];
+// approximate boiling points as listed in common vaporizer charts; effects are the commonly reported ones, not medical claims
+const LADDER=[
+ {t:134,k:"f",n:"בטא-סיטוסטרול",tags:["צמחי","עדין"],s:"נוגד דלקת",m:"סטרול צמחי שיוצא מוקדם. לא מורגש כ\"היי\", אבל הוא חלק מהסיבה שקלייה נמוכה עדיין מרגיעה את הגוף."},
+ {t:155,k:"t",n:"פינן",tags:["אורן","עשבי תיבול"],s:"ערנות, זיכרון, נשימה פתוחה",m:"הטרפן הנפוץ ביותר בטבע. נחשב כמאזן את הערפול של THC ושומר על ראש צלול. זה הטעם הראשון שנעלם כשמחממים יותר מדי."},
+ {t:157,k:"c",n:"THC",tags:["אופוריה"],s:"ההיי עצמו, הקלה על כאב",m:"מתחיל להשתחרר ברצינות מכאן. בצד הנמוך של הסולם ההשפעה יותר מוחית ויצירתית, ומלמעלה היא נהיית גופנית כי מצטרפים חומרים כבדים יותר."},
+ {t:160,k:"t",n:"קריופילן",tags:["פלפל שחור","תבלין"],s:"גוף רגוע, נוגד דלקת",m:"הטרפן היחיד שנקשר ישירות לקולטן CB2. הוא נותן את העקצוץ הפלפלי. הטבלאות שכותבות 119° טועות."},
+ {t:167,k:"t",n:"מירצן",tags:["אדמה","מנגו","מושק"],s:"מרפה שרירים, מכביד",m:"נחשב לאחראי על תחושת ה\"דבוק לספה\". זנים עם הרבה מירצן מרגישים אינדיקה גם כשהם לא. טוב לערב."},
+ {t:170,k:"c",n:"CBD",tags:["רגיעה"],s:"מרכך את ה-THC, מוריד חרדה",m:"משתחרר בערך בין 160° ל-180°. הוא לא מסטל, אבל מעגל את הקצוות: פחות פרנויה ופחות דופק מהיר."},
+ {t:176,k:"t",n:"לימונן",tags:["הדרים","קליפת לימון"],s:"מרים מצב רוח, מוריד לחץ",m:"הריח החמוץ-מתוק של זנים \"שמחים\". בטעמים הוא מורגש הכי טוב באזור ה\"טעם\" של הסשן."},
+ {t:176,k:"t",n:"אקליפטול",tags:["מנטה","אקליפטוס"],s:"ריכוז, נשימה קרירה",m:"נמצא בכמויות קטנות, אבל נותן את התחושה הקרירה בגרון. נחשב לטוב לריכוז."},
+ {t:177,k:"c",n:"דלתא-8 THC",tags:["עדין"],s:"היי רך וצלול יותר",m:"קיים בכמויות קטנות בפרח. דומה ל-THC אבל עדין יותר וגורם פחות חרדה."},
+ {t:178,k:"f",n:"אפיג'נין",tags:["קמומיל"],s:"מרגיע, מוריד חרדה",m:"אותו פלבנואיד שיש בתה קמומיל. אחד הסיבות שהשלבים האמצעיים מרגישים רכים."},
+ {t:182,k:"f",n:"קנפלבין A",tags:["ייחודי לקנביס"],s:"נוגד דלקת חזק",m:"פלבנואיד שקיים רק בקנביס. נחשב לנוגד דלקת חזק בהרבה מאספירין במחקרי מעבדה."},
+ {t:185,k:"c",n:"CBN",tags:["שינה"],s:"ישנוני וכבד",m:"נוצר כש-THC מזדקן. פרח ישן או קלוי חזק נותן יותר CBN, ולכן יותר עייפות."},
+ {t:186,k:"t",n:"טרפינולן",tags:["פירות","פרחוני","אורן"],s:"מרומם ובכל זאת מרגיע",m:"נפוץ בזני סאטיבה \"פסיכדליים\". הטעם הכי מורכב בסולם: פירותי, פרחוני ועשבי ביחד."},
+ {t:198,k:"t",n:"לינלול",tags:["לבנדר","פרחוני"],s:"הרגעה עמוקה, נגד חרדה",m:"כמו לבנדר. משתחרר מאוחר, ולכן עליות מאוחרות בסשן מרגישות מרגיעות ורכות."},
+ {t:210,k:"t",n:"בורנאול",tags:["מנטה","קמפור"],s:"מרגיע, מקל נשימה",m:"טעם קמפורי-מנטה. כבר בצד הגבוה, יחד עם הקלייה הכבדה."},
+ {t:220,k:"c",n:"CBC / THCV",tags:["מצב רוח","אנרגיה"],s:"CBC: מצב רוח. THCV: צלול, מרסן תיאבון",m:"שניהם יוצאים רק בחום גבוה. THCV נחשב ל\"היי צלול ואנרגטי\", ולכן כמה אנשים מסיימים סשן בעלייה חדה וקצרה."},
+ {t:230,k:"x",n:"בעירה",tags:["עשן"],s:"מכאן זה עשן ולא אדים",m:"החומר הצמחי עצמו מתחיל להישרף: טעם מר, שיעול, וחומרים שכל הרעיון של אידוי הוא להימנע מהם."}];
+const KINDS={all:"הכל",t:"טרפנים",c:"קנבינואידים",f:"פלבנואידים"};
+const zOfT=t=>t<160?1:t<175?2:t<190?3:t<215?4:5;
+// rough temperature for the current session zone, to place "your session" on the ladder (an estimate, the heaters have no thermometer)
+const ZONE_T=[150,162,175,190,208,230];
+const MOODS=[
+ {k:"clear",n:"צלול וטעים",z:2,list:[["Khruangbin","Con Todo El Mundo"],["Tycho","Dive"],["Boards of Canada","Music Has the Right to Children"],["Nujabes","Modal Soul"],["Nightmares on Wax","Smokers Delight"],["Bonobo","Migration"],["Kiasmos","Kiasmos"],["Mndsgn","Body Wash"]]},
+ {k:"deep",n:"מאוזן ועמוק",z:3,list:[["Pink Floyd","The Dark Side of the Moon"],["Tame Impala","Currents"],["Bonobo","Black Sands"],["Air","Moon Safari"],["Massive Attack","Mezzanine"],["Portishead","Dummy"],["Shpongle","Tales of the Inexpressible"],["Ozric Tentacles","Jurassic Shift"]]},
+ {k:"heavy",n:"כבד וגופני",z:4,list:[["Sleep","Dopesmoker"],["Kyuss","Welcome to Sky Valley"],["Earth","Hex; Or Printing in the Infernal Method"],["Bohren & der Club of Gore","Sunset Mission"],["Om","Pilgrimage"],["Electric Wizard","Dopethrone"],["Stars of the Lid","And Their Refinement of the Decline"],["Brian Eno","Ambient 1: Music for Airports"]]}];
+const moodForZone=i=>i<=2?"clear":i===3?"deep":"heavy";
+let zf=-1;
+const ZLEG=[[1,"קלייה","<160°"],[2,"טעם","160–175"],[3,"מאוזן","175–190"],[4,"חם","190–215"],[5,"בעירה","215+"]];
+let kind="all",openRung=-1,moodPinned=false,shuf=0;
+const CLIMBS=[{k:"day",n:"יום",steps:[165,175,185]},{k:"full",n:"מלא",steps:[170,185,200]},{k:"eve",n:"ערב",steps:[180,200,210]}];
+let mood="clear",bud=-1,climb=null;
+function renderVibe(){
+  // map
+  const Ws=[];for(let w=30;w<=100;w+=5)Ws.push(w);const Ss=[];for(let s=60;s>=10;s-=2)Ss.push(s);
+  const near=(e,w,s)=>e.dev==="yll"&&e.w===w&&Math.abs(e.v-s)<=1;
+  let h="";Ss.forEach(s=>{h+=`<div class="ax">${s%10===0?s+"s":""}</div>`;Ws.forEach(w=>{const [lo,hi]=rangeAt(w),z=zi(s,lo,hi);
+    const fav=LOG.some(e=>near(e,w,s)&&e.taste==="מעולה"),tried=!fav&&LOG.some(e=>near(e,w,s));
+    const cur=S.dev==="yll"&&S.w===w&&Math.abs(S.val.yll-s)<=1;
+    h+=`<button type="button" data-w="${w}" data-s="${s}" class="${cur?"cur ":""}${fav?"fav":tried?"tried":""}" style="background:var(--z${z})" aria-label="${w}W ${s} שניות: ${ZONES[z].name}" title="${w}W · ${s}s · ${ZONES[z].name}">${fav?"★":tried?"•":""}</button>`;});});
+  h+=`<div></div>`+Ws.map(w=>`<div class="axb">${w%20===0||w===30?w:""}</div>`).join("");
+  const map=$("#map");map.style.gridTemplateColumns=`34px repeat(${Ws.length},minmax(0,1fr))`;map.innerHTML=h;
+  $("#mapLegend").innerHTML=ZONES.map((z,i)=>`<span><i style="background:var(--z${i})"></i>${z.name}</span>`).join("");
+  // buds
+  $("#buds").innerHTML=BUDS.map((b,i)=>`<button type="button" data-b="${i}" aria-pressed="${i===bud}" aria-label="${b.n}" style="background:${b.c}"></button>`).join("");
+  $("#budAdvice").innerHTML=bud<0?`<span class="k">בחר צבע כדי לראות מה לעשות בפעם הבאה.</span>`:`<b>${BUDS[bud].n}</b>${BUDS[bud].a}`;
+  // ladder
+  // staged climb (from the vape-tools brief): light the rungs each step reaches
+  const cl=CLIMBS.find(c=>c.k===climb);
+  $("#climbs").innerHTML=`<span class="lbl">טיפוס<br>מדורג</span>`+CLIMBS.map(c=>`<button type="button" data-cl="${c.k}" aria-pressed="${c.k===climb}"><b>${c.n}</b><span class="ltr">${c.steps[0]}→${c.steps[2]}°</span></button>`).join("");
+  $("#zleg").innerHTML=ZLEG.map(([z,n,r])=>`<button type="button" data-zf="${z}" aria-pressed="${zf===z}" style="--c:var(--z${z})"><b>${n}</b><span class="ltr">${r}</span></button>`).join("");
+  $("#kinds").innerHTML=Object.entries(KINDS).map(([k,n])=>`<button type="button" data-kind="${k}" aria-pressed="${k===kind}">${n}</button>`).join("");
+  // where the current session sits (estimate from its zone)
+  const sp=spec(), sz=sp?zi(S.val[S.dev],sp.lo,sp.hi):2, hereT=ZONE_T[sz];
+  const rows=LADDER.map((r,idx)=>({...r,idx})).filter(r=>(kind==="all"||r.k===kind||r.k==="x")&&(zf<0||zOfT(r.t)===zf));
+  $("#axN").textContent=zf>=0||kind!=="all"?`${rows.length} מתוך ${LADDER.length}`:"";
+  const nearest=rows.reduce((b,r)=>Math.abs(r.t-hereT)<Math.abs(b.t-hereT)?r:b,rows[0]);
+  $("#ladder").classList.toggle("dim",!!cl);
+  $("#ladder").innerHTML=rows.map(r=>{const st=cl?cl.steps.findIndex((s,i)=>r.t<=s&&(i===0||r.t>cl.steps[i-1])):-1;const op=openRung===r.idx;
+    return `<button type="button" class="rung${st>=0?" on":""}${r===nearest?" here-row":""}" data-r="${r.idx}" aria-expanded="${op}"><span class="t" style="background:var(--z${zOfT(r.t)})">${r.t}°</span><div><b>${r.n}</b><span class="kind">${KINDS[r.k]||""}</span><small>${r.s}</small>${r===nearest?`<span class="step">▶ הסשן שלך בערך כאן</span>`:""}${st>=0?`<span class="step">עלייה ${st+1}</span>`:""}${op?`<div class="tags">${r.tags.map(x=>`<span>${x}</span>`).join("")}</div><div class="more">${r.m}</div>`:""}</div></button>`}).join("");
+  if(!rows.length){$("#ladder").innerHTML=`<div class="k">אין כאן חומרים בסינון הזה.</div>`;$("#therm").innerHTML="";}
+  requestAnimationFrame(()=>{const lad=$("#ladder"),row=lad.querySelector(".here-row"),th=$("#therm");if(!row){th.innerHTML="";return;}
+    th.innerHTML=`<span class="here" style="top:${row.offsetTop+row.offsetHeight/2-lad.offsetTop}px" title="הסשן שלך"></span>`;});
+  // music: follows the session's heat unless the person picked a mood
+  if(!moodPinned)mood=moodForZone(sz);
+  $("#moodWhy").textContent=moodPinned?"בחרת ידנית. לחיצה נוספת על אותו מצב רוח מחזירה להתאמה לפי הסשן.":`לפי הסשן שלך עכשיו (${ZONES[sz].name}). משנים את החום בסשן, והמוזיקה משתנה איתו.`;
+  $("#vtabs").innerHTML=MOODS.map(m=>`<button type="button" data-m="${m.k}" aria-pressed="${m.k===mood}"><i style="background:var(--z${m.z})"></i>${m.n}</button>`).join("");
+  const m=MOODS.find(x=>x.k===mood);
+  const pick=[0,1,2,3].map(j=>m.list[(j+shuf*4)%m.list.length]);
+  $("#albums").innerHTML=pick.map(([a,t],i)=>`<a class="album" href="https://open.spotify.com/search/${encodeURIComponent(a+" "+t)}" target="_blank" rel="noopener"><span class="cov" style="background:conic-gradient(from ${i*70}deg,var(--z${m.z}),var(--z${(m.z+1)%6}),var(--z${(m.z+4)%6}),var(--z${m.z}))"></span><span class="ltr" style="text-align:right"><b>${t}</b><small>${a}</small></span><span class="go">Spotify ↗</span></a>`).join("");
+}
+$("#v-vibe").addEventListener("click",e=>{
+  const c=e.target.closest(".map button");if(c){S.dev="yll";S.w=+c.dataset.w;S.val.yll=+c.dataset.s;save();go("session");toast(`נטען: ${S.w}W · ${S.val.yll}s`);return;}
+  const b=e.target.closest("[data-b]");if(b){bud=+b.dataset.b;renderVibe();return;}
+  const cb=e.target.closest("[data-cl]");if(cb){climb=climb===cb.dataset.cl?null:cb.dataset.cl;renderVibe();return;}
+  const kd=e.target.closest("[data-kind]");if(kd){kind=kd.dataset.kind;renderVibe();return;}
+  const zb=e.target.closest("[data-zf]");if(zb){const z=+zb.dataset.zf;zf=zf===z?-1:z;renderVibe();return;}
+  const rg=e.target.closest("[data-r]");if(rg){const i=+rg.dataset.r;openRung=openRung===i?-1:i;renderVibe();return;}
+  if(e.target.closest("#shuffle")){shuf++;renderVibe();return;}
+  const m=e.target.closest("[data-m]");if(m){if(moodPinned&&mood===m.dataset.m)moodPinned=false;else{mood=m.dataset.m;moodPinned=true;}shuf=0;renderVibe();}});
+
+// ---------- nav, theme, toast ----------
+const TITLES={session:"סשן",log:"איך היה?",vibe:"וייב",gear:"הציוד שלי"};
+function go(v){["session","log","vibe","gear"].forEach(k=>$("#v-"+k).hidden=k!==v);if(v==="vibe")renderVibe();$$("nav button").forEach(b=>{if(b.dataset.v===v)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
+  $("#title").textContent=TITLES[v];if(v==="session")renderSession();if(v==="log")renderLog();if(v==="gear")renderGear();window.scrollTo(0,0);}
+$("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.v);});
+function applyTheme(){const r=document.documentElement;if(S.theme==="auto")r.removeAttribute("data-theme");else r.dataset.theme=S.theme;
+  $("#themeBtn").textContent={auto:"אוטומטי",light:"☀ שקיעה",dark:"☾ סטלה"}[S.theme];}
+$("#themeBtn").addEventListener("click",()=>{S.theme={auto:"dark",dark:"light",light:"auto"}[S.theme];save();applyTheme();});
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2200);}
+function fmt(d){const [y,m,dd]=d.split("-");return `${+dd}/${+m}`;}
+applyTheme();go("session");requestAnimationFrame(loop);
+
+</script>
+
+
+<script>
+// Sources (project Telegram archive, no member names): balls still hot after 3 minutes, a run of bowls does not need to wait for the click (2025);
+// YLL 100W: first bowl 30 s, next bowls 16–20 s, about 10 s after the click (2026-10); "until it cools back it takes two hours" (2025);
+// reheating the same bowl almost always tastes burnt (2025); a hot cap can give a false click (2025).
+// Band edges (5 min, 60 min) are my estimate, not a measurement, and the page says so.
+(function(){
+  const el=$("#hclock"); if(!el) return;
+  const mins=()=>{const sh=(window.__lastTempestSheet&&window.__lastTempestSheet())||0; const t=Math.max(S.lastHeat||0,sh); return t?{m:(Date.now()-t)/60000,t}:null;};
+  function band(m){ if(m<5) return {n:"רותח",z:5}; if(m<15) return {n:"חם",z:4}; if(m<45) return {n:"פושר",z:3}; return null; }
+  window.__headState=()=>{const x=mins(); return x?{m:x.m,b:band(x.m)}:null;};
+  function ago(m){m=Math.round(m); if(m<1) return "עכשיו"; if(m<60) return `לפני ${m} דק׳`; const h=Math.floor(m/60), r=m%60; return `לפני ${h===1?"שעה":"שעתיים"}${r?` ו-${r} דק׳`:""}`;}
+  function draw(){ draw0(); if(el.hidden) return; const hh=el.querySelector(".hh");
+    if(hh) hh.insertAdjacentHTML("beforeend",`<button type="button" class="more" data-hc="more" aria-expanded="${el.classList.contains("open")}">${el.classList.contains("open")?"פחות":"מה זה?"}</button>`); }
+  function draw0(){
+    const tem=S.dev==="yll"||S.dev==="wand"; const x=mins(); const b=x&&band(x.m);
+    if(!tem){el.hidden=true;return;}
+    el.hidden=false;
+    if(!b){ el.innerHTML=`<div class="hh"><b>הראש קר</b>${x?`<span class="src">חימום אחרון ${new Date(x.t).toLocaleString("he-IL",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"})}</span>`:""}</div>
+        <div>מחממים רגיל לפי המספר למעלה. "כיפה חמה" = הטמפסט חומם בשעתיים האחרונות. גם כשהמחמם מראה 0 הכדורים בפנים עדיין חמים, ומגע ביד לא מספיק כדי לדעת.</div>
+        <div class="row"><button type="button" data-hc="now">חיממתי עכשיו</button></div>`; return; }
+    let todo="";
+    const [lo,hi]=rangeAt(S.w);
+    if(b.n==="רותח"){
+      const a=Math.max(10,Math.round(lo*0.55)), c=Math.max(10,Math.round(hi*0.65));
+      todo=S.dev==="yll"?`<div><b>ראש חדש עכשיו:</b> בערך <b class="ltr">${a}–${c}</b> שניות ב-<span class="ltr">${S.w}W</span> (בקבוצה: 30 שניות לראשון, 16–20 לבאים, ב-100W). לא מחכים לקליק השני: הכדורים חמים. עוצרים בערך 10 שניות אחרי הקליק הראשון.</div>`
+        :`<div><b>ראש חדש עכשיו:</b> אין לי מספר מדוד ל-Wand. מתחילים 10–20° נמוך יותר, ואם צריך מוסיפים חימום קצר.</div>`;
+      todo+=`<div>אותו ראש שוב? לא מומלץ. בקבוצה אומרים שחימום חוזר של אותו פרח כמעט תמיד יוצא שרוף.</div><div>כשהכיפה חמה הקליק יכול להטעות, אז לסמוך על הזמן.</div>`;
+    } else if(b.n==="חם"){
+      todo=S.dev==="yll"?`<div><b>ראש חדש:</b> להפעיל "כיפה חמה" למטה (מוריד 8–12 שניות מהטווח). את השאר מוסיפים במנות קצרות של 5 שניות ובודקים.</div>`
+        :`<div><b>ראש חדש:</b> להפעיל "כיפה חמה" למטה ולהתחיל 10–20° נמוך יותר. את השאר מוסיפים בחימום קצר.</div>`;
+      todo+=`<div class="src">אין מדידה כמה מתקרר בכל דקה. זו התחלה זהירה, לא מספר מדויק.</div>`;
+    } else {
+      todo=`<div><b>כמעט קר.</b> מחממים מהרגיל ועוצרים בקליק הראשון. אם האדים דלילים, מוסיפים חימום קצר.</div><div class="src">בקבוצה אמרו שהתקררות מלאה לוקחת בערך שעתיים.</div>`;
+    }
+    el.innerHTML=`<div class="hh"><b>חיממת ${ago(x.m)}</b><span class="lvl" style="background:var(--z${b.z})">${b.n}</span></div>${todo}
+      <div class="row"><button type="button" data-hc="now">חיממתי עכשיו</button>${b.n==="רותח"&&S.dev==="yll"?`<button type="button" class="go" data-hc="take" data-s="${Math.round((Math.max(10,Math.round(lo*0.55))+Math.max(10,Math.round(hi*0.65)))/2)}">קח ${Math.round((Math.max(10,Math.round(lo*0.55))+Math.max(10,Math.round(hi*0.65)))/2)} שניות</button>`:b.n!=="פושר"&&!S.cond.warm?`<button type="button" class="go" data-hc="warm">הפעל "כיפה חמה"</button>`:""}${S.lastHeat?`<button type="button" data-hc="reset">זה לא נכון, הראש קר</button>`:""}</div>
+      <div class="src">הגבולות: 5 ו-15 דקות (אחרי 10–15 דקות כבר כמעט קר). השעה נלקחת מ"חיממתי עכשיו" או מ"סיימתי, איך היה?".</div>`;
+  }
+  el.addEventListener("click",ev=>{const b=ev.target.closest("[data-hc]"); if(!b) return; const k=b.dataset.hc;
+    if(k==="more"){el.classList.toggle("open"); draw(); return;}
+    if(k==="now"){S.lastHeat=Date.now(); toast("הטיימר התחיל. פתח את המחשבון כשתחזור לטמפסט");}
+    if(k==="reset"){S.lastHeat=0; S.coldFrom=Date.now(); if(S.cond.warm){S.cond.warm=false; if(S.dev==="yll")S.val.yll+=10;}}
+    if(k==="warm"){S.cond.warm=true; if(S.dev==="yll")S.val.yll-=10;}
+    if(k==="take"){S.val.yll=+b.dataset.s; toast("נטען זמן לראש חם");}
+    save(); renderSession();});
+  // "the head is cold" also hides an older Sheet time
+  const _m=mins; 
+  const _rs=renderSession; renderSession=function(){_rs(); try{draw();}catch(e){}};
+  setInterval(()=>{ if(!document.hidden) try{draw();}catch(e){} },30000);
+  try{draw();}catch(e){}
+})();
+</script>
+
+<script>
+// what the current heat releases from THAT strain, the head state and the music for it. Strain facts come only from strains/strain-notes.md
+// and the package photos; where nothing is known the card says so.
+(function(){
+  const INFO=[];
+  const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  window.__strainTerps=()=>{const L=window.__vapeLoads&&window.__vapeLoads.current&&window.__vapeLoads.current("רילודים"); const n=L?L.name:(S.strain||""); const i=n?INFO.find(x=>x.m.test(n)):null; return i?i.terp:[];};
+  function draw(){
+    const el=$("#vheroTop"); if(!el) return;
+    const sp=spec(), sz=sp?zi(S.val[S.dev],sp.lo,sp.hi):2, hereT=ZONE_T[sz], Z=ZONES[sz];
+    const L=window.__vapeLoads&&window.__vapeLoads.current&&window.__vapeLoads.current("רילודים");
+    const name=L?L.name:(S.strain||""), cat=L?L.cat:(S.cat||"");
+    const info=name?INFO.find(i=>i.m.test(name)):null;
+    const h=new Date().getHours(), eve=h>=17||h<5;
+    const tem=S.dev==="yll"||S.dev==="wand";
+    const hs=tem&&window.__headState?window.__headState():null;
+    const out=info&&info.terp.length?LADDER.filter(r=>info.terp.includes(r.n)):[];
+    const now=out.filter(r=>r.t<=hereT), later=out.filter(r=>r.t>hereT);
+    const m=MOODS.find(x=>x.k===moodForZone(sz)), alb=m.list[(shuf*4)%m.list.length];
+    let lines="";
+    if(info&&info.terp.length){
+      lines+=`<div class="vline">${now.length?`בחום של עכשיו (בערך <span class="ltr">${hereT}°</span>) כבר יוצא מהזן: ${now.map(r=>`<b>${r.n}</b> (${r.s})`).join(", ")}.`:`בחום של עכשיו (בערך <span class="ltr">${hereT}°</span>) עוד לא יוצאים הטרפנים הבולטים של הזן.`}${later.length?` כדי לקבל גם ${later.map(r=>`<b>${r.n}</b>`).join(", ")} צריך יותר חום.`:""}</div>`;
+      lines+=`<div class="vline">${info.when?`<b>מתי:</b> ${info.when}. `:""}${info.note}${info.eve&&!eve?" עכשיו יום, אז אולי מינון קטן או זן מאוזן.":""}</div>`;
+    } else if(name){
+      lines+=`<div class="vline">${esc(info?info.note:"עוד אין לי מידע על הזן הזה.")}${info&&info.when?" מתי: "+info.when+".":""}</div>`;
+    }
+    const chips=[`<span style="background:var(--z${sz})">${Z.name} · <span class="ltr">~${hereT}°</span></span>`];
+    if(hs&&hs.b) chips.push(`<span style="background:var(--z${hs.b.z})">ראש ${hs.b.n} · ${Math.round(hs.m)} דק׳</span>`);
+    else if(tem) chips.push(`<span style="background:var(--z0)">ראש קר</span>`);
+    el.innerHTML=`<i class="blob b1" style="background:var(--z${sz})"></i><i class="blob b2" style="background:var(--z${Math.max(0,sz-2)})"></i>
+      <div class="vk">${eve?"ערב":"יום"} · ${name?"ברילודים עכשיו":"הסשן שלך"} · <span class="ltr">${DEVS[S.dev].name}</span></div>
+      <div class="vn ltr" style="text-align:right">${name?esc(name):esc(sp?sp.fmt(S.val[S.dev]):"")}</div>
+      ${name?`<div class="vs"><span class="ltr">${esc(cat)}</span>${info&&info.taste?" · "+info.taste:""}</div>`:""}
+      <div class="vchips">${chips.join("")}</div>
+      ${lines}
+      <div class="vline">ברקע: <b>${m.n}</b>, מתאים לאזור "${Z.name}". למשל <span class="ltr">${esc(alb[1])}</span> של <span class="ltr">${esc(alb[0])}</span>.</div>
+      <div class="vrow"><button type="button" class="go" data-vh="session">לסשן${sp?` · <span class="ltr">&nbsp;${sp.fmt(S.val[S.dev])}</span>`:""}</button><a href="https://open.spotify.com/search/${encodeURIComponent(alb[0]+" "+alb[1])}" target="_blank" rel="noopener">לשים את זה ↗</a></div>`;
+    if(info&&info.terp.length) $$("#ladder .rung").forEach(b=>{const r=LADDER[+b.dataset.r]; if(r&&info.terp.includes(r.n)){b.classList.add("inStrain"); const bb=b.querySelector("b"); if(bb&&!b.querySelector(".mineTag")) bb.insertAdjacentHTML("afterend",`<span class="mineTag">בזן שלך</span>`);}});
+  }
+  $("#vheroTop").addEventListener("click",e=>{if(e.target.closest("[data-vh]")) go("session");});
+  const _rv=renderVibe; renderVibe=function(){_rv(); try{draw();}catch(e){}};
+  setInterval(()=>{ if(!document.hidden&&!$("#v-vibe").hidden) try{draw();}catch(e){} },30000);
+})();
+</script>
+
+
+<script>
+(function(){
+  // ---- rounds of the same bowl ----
+  // Group archive (no names): 100W, 29 s first then ~5 s second round (02/2026); warm cap: up to 8 s from the click, more = charcoal (01/2026);
+  if(!S.round) S.round=1;
+  let rt=null, t0=0;
+  const rdraw=()=>{$("#rndN").textContent=S.round; $("#rndMinus").disabled=S.round<=1;};
+  function tick(){const s=Math.floor((Date.now()-t0)/1000); $("#rndS").textContent=s+"s";
+    const w=S.dev==="yll"?S.w:null, note=w&&w!==100?` (המספרים מהקבוצה הם ל-100W, אצלך ${w}W)`:"";
+    $("#rndMsg").textContent=(s<5?"בקבוצה: סיבוב שני של בערך 5 שניות":s<=8?"עכשיו זה הטווח שהקבוצה מציינת: 5–8 שניות":"מעל 8 שניות בקבוצה אומרים שזה כבר נהיה פחם")+note+".";
+    $("#rndT").classList.toggle("ok",s>=5&&s<=8); $("#rndT").classList.toggle("over",s>8);}
+  $("#rndGo").addEventListener("click",()=>{S.round++; save(); rdraw(); $("#rndT").hidden=false; t0=Date.now(); clearInterval(rt); rt=setInterval(tick,250); tick();});
+  $("#rndMinus").addEventListener("click",()=>{if(S.round>1){S.round--; save();} clearInterval(rt); rt=null; $("#rndT").hidden=true; rdraw();});
+  $("#rndStop").addEventListener("click",()=>{clearInterval(rt); rt=null; $("#rndT").hidden=true; toast(`סיבוב ${S.round}. עכשיו איך היה?`);});
+  $("#doneBtn").addEventListener("click",()=>{S.round=1; save(); rdraw();});
+  // the round goes into the saved entry (runs before the Sheet push handler reads the entry? push reads LOG later via setTimeout, so this is in time)
+  $("#saveBtn").addEventListener("click",()=>{const e=LOG[LOG.length-1]; if(e&&!e.round){e.round=S.round; save();}});
+  const _rl=renderLog; renderLog=function(){_rl(); try{rdraw();}catch(e){}};
+  rdraw();
+
+  // ---- phone: two lines, then "עוד" ----
+  const SEL="#v-vibe .ladlist p.k, .myths span, #moodWhy, #budAdvice, #coolHint";
+  function clamp(){document.querySelectorAll(SEL).forEach(el=>{el.classList.add("clamp");
+    const nb=el.nextElementSibling&&el.nextElementSibling.classList.contains("more2")?el.nextElementSibling:null;
+    const need=el.classList.contains("full")||el.scrollHeight>el.clientHeight+2;
+    if(need&&!nb){const b=document.createElement("button");b.type="button";b.className="more2";b.textContent=el.classList.contains("full")?"פחות":"עוד";
+      b.addEventListener("click",()=>{const f=el.classList.toggle("full");b.textContent=f?"פחות":"עוד";});el.after(b);}
+    else if(!need&&nb) nb.remove();});}
+  const _go=go; go=function(v){_go(v); setTimeout(clamp,60);};
+  const _rv2=renderVibe; renderVibe=function(){_rv2(); setTimeout(clamp,60);};
+  setTimeout(clamp,300);
+})();
+</script>
+
+<script>
+// v2.3 vibe tabs (02/12): "טק טק טק" instead of scrolling. The hero stays on top; one group shows at a time.
+(function(){
+  const V=$("#v-vibe"); if(!V) return;
+  const secs=[...V.children];
+  const lad=$("#ladder").closest("section"), buds=$("#buds").closest("section"), mus=$("#albums").closest("section");
+  const T=[["axis","ציר",[lad]],["bud","הפרח",[buds]],["music","מוזיקה",[mus]],["more","עוד",secs.filter(e=>e.id!=="vheroTop"&&e!==lad&&e!==buds&&e!==mus)]];
+  const bar=document.createElement("div"); bar.className="vtb"; bar.setAttribute("role","tablist");
+  bar.innerHTML=T.map(([k,n])=>`<button type="button" role="tab" data-vt="${k}">${n}</button>`).join("");
+  $("#vheroTop").after(bar);
+  let cur="axis"; try{cur=localStorage.getItem("kamaHamVT")||"axis";}catch(e){}
+  function show(k){cur=k; T.forEach(([kk,,els])=>els.forEach(e=>e.classList.toggle("vt-off",kk!==k)));
+    [...bar.children].forEach(b=>b.setAttribute("aria-selected",b.dataset.vt===k)); try{localStorage.setItem("kamaHamVT",k);}catch(e){} }
+  bar.addEventListener("click",e=>{const b=e.target.closest("[data-vt]"); if(b){show(b.dataset.vt); renderVibe();}});
+  show(T.some(t=>t[0]===cur)?cur:"axis");
+})();
+</script>
+</body></html>

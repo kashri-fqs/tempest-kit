@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ערכת הטמפסט</title>
+<meta name="claude:search" content="ערכת כלים לאידוי בטמפסט 2 ובדיינאווייפ: מחשבון אינדוקציה שנותן הספק ושניות לפי כיפה, כדוריות וקערה, משחק תזמון חימום, ורשימת חנויות לציוד. עיצוב שקיעה רכה של שנות ה-70 עם מצב לילה, מותאם לטלפון ובעברית.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6e3cf,#231b1f);--raise:light-dark(#f1dcc4,#2f2429);--ink:light-dark(#3b1a0c,#f3e9df);--muted:light-dark(#6f4a33,#c9b8ad);--line:light-dark(#e0bfa0,#4a3a40);--acc:light-dark(#8f2f12,#e3b448);--on:light-dark(#ffe6cc,#231b1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Fredoka,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 14px 8px;border-bottom:2px solid var(--line);background:linear-gradient(90deg,#3f6f8a22,#7a8f2a22,#c9781a22,#8f2f1222)}
+h1{margin:0;font-size:20px;font-weight:700;white-space:nowrap;width:100%;min-height:44px;display:flex;align-items:center;justify-content:flex-end}
+h1 small{font-size:13px;font-weight:500;color:var(--muted);margin-inline-end:8px}
+nav{display:flex;gap:6px;width:100%;overflow-x:auto;scrollbar-width:none}
+nav button{flex:1}
+nav button{font:600 15px Fredoka,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--raise);color:var(--ink);cursor:pointer;white-space:nowrap}
+nav button[aria-current=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+nav button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{flex:1;position:relative}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+iframe[hidden]{display:none}
+@media(max-width:420px){nav button{padding:0 8px}}
+h1{gap:10px}
+[dir=ltr] h1{justify-content:flex-start}
+.lang{font:600 14px Fredoka,system-ui,sans-serif;min-width:44px;min-height:36px;padding:0 10px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.lang:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+footer{flex:none;padding:6px 14px;font-size:13px;line-height:1.35;color:var(--muted);background:var(--raise);border-top:2px solid var(--line);text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1><span id="ttl">ערכת הטמפסט</span><button type="button" id="lang" class="lang">EN</button></h1>
+  <nav id="tabs" aria-label="כלים">
+    <button type="button" data-t="calc">מחשבון</button>
+    <button type="button" data-t="game">משחק חימום</button>
+    <button type="button" data-t="shops">איפה קונים</button>
+  </nav>
+</header>
+<main id="main"></main>
+<footer id="credit">מבוסס על הידע של קבוצת 972VAPE בטלגרם</footer>
+<script>
+{
+  const TX={
+    he:{dir:"rtl",ttl:"ערכת הטמפסט",lang:"EN",tabs:["מחשבון","משחק חימום","איפה קונים"],credit:"מבוסס על הידע של קבוצת 972VAPE בטלגרם",err:"לא הצלחתי לטעון. נסו לרענן.",sfx:""},
+    en:{dir:"ltr",ttl:"Tempest Kit",lang:"עב",tabs:["Calculator","Heat game","Where to buy"],credit:"Based on the knowledge of the 972VAPE Telegram group",err:"Couldn't load. Try refreshing.",sfx:".en"}};
+  const T={calc:"calculator",game:"simulator",shops:"shops"};
+  const $=i=>document.getElementById(i), main=$("main");
+  let F={}, cur="calc", L="he";
+  try{L=localStorage.getItem("kitLang")||"he";}catch(e){}
+  if(!TX[L]) L="he";
+  function applyLang(){
+    const t=TX[L]; document.documentElement.lang=L; document.documentElement.dir=t.dir; document.title=t.ttl;
+    $("ttl").textContent=t.ttl; $("lang").textContent=t.lang; $("credit").textContent=t.credit;
+    $("lang").setAttribute("aria-label",L==="he"?"English":"עברית");
+    document.querySelectorAll("#tabs button").forEach((b,i)=>b.textContent=t.tabs[i]);
+    for(const k in F) F[k].remove(); F={}; show(cur);
+  }
+  function show(k){
+    if(!T[k]) k="calc"; cur=k;
+    if(!F[k]){const f=document.createElement("iframe");f.title=k;main.appendChild(f);F[k]=f;
+      fetch(T[k]+TX[L].sfx+".txt").then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{f.srcdoc=t}).catch(()=>{f.srcdoc='<p dir="'+TX[L].dir+'" style="font:16px sans-serif;padding:20px">'+TX[L].err+'</p>'});}
+    for(const x in F) F[x].hidden=x!==k;
+    document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.t===k));
+    if(location.hash!=="#"+k) try{history.replaceState(null,"","#"+k)}catch(e){}
+  }
+  $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b) show(b.dataset.t);});
+  $("lang").addEventListener("click",()=>{L=L==="he"?"en":"he";try{localStorage.setItem("kitLang",L)}catch(e){}applyLang();});
+  addEventListener("message",e=>{if(e.data==="tab:shops") show("shops");});
+  addEventListener("hashchange",()=>show(location.hash.slice(1)));
+  cur=location.hash.slice(1)||"calc";
+  applyLang();
+}
+</script>
+</body>
+</html>
