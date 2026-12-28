@@ -29,11 +29,17 @@ h1{gap:10px}
 .lang{font:600 14px Fredoka,system-ui,sans-serif;min-width:44px;min-height:36px;padding:0 10px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
 .lang:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 footer{flex:none;padding:6px 14px;font-size:13px;line-height:1.35;color:var(--muted);background:var(--raise);border-top:2px solid var(--line);text-align:center}
+
+header{position:relative;justify-content:center;padding-top:10px}
+h1{justify-content:center!important;font-size:24px;min-height:40px}
+#lang{position:absolute;left:12px;top:12px}
+.stripes{display:flex;width:180px;height:7px;border-radius:4px;overflow:hidden;margin:0 auto 4px}
+.stripes i{flex:1}.stripes i:nth-child(1){background:#3f6f8a}.stripes i:nth-child(2){background:#7a8f2a}.stripes i:nth-child(3){background:#c9781a}.stripes i:nth-child(4){background:#a8471c}
 </style>
 </head>
 <body>
 <header>
-  <h1><span id="ttl">ערכת הטמפסט</span><button type="button" id="lang" class="lang">EN</button></h1>
+  <h1><span id="ttl">ערכת הטמפסט</span></h1><button type="button" id="lang" class="lang">EN</button><div class="stripes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <nav id="tabs" aria-label="כלים">
     <button type="button" data-t="calc">מחשבון</button>
     <button type="button" data-t="game">משחק חימום</button>
