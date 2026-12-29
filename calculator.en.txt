@@ -857,7 +857,7 @@ applyTheme();go("session");requestAnimationFrame(loop);
       const a=Math.max(10,Math.round(lo*0.55)), c=Math.max(10,Math.round(hi*0.65));
       todo=S.dev==="yll"?`<div><b>New bowl now:</b> about <b class="ltr">${a}–${c}</b> s at <span class="ltr">${S.w}W</span> (group numbers: 30 s for the first, 16–20 for the next ones, at 100W). Don't wait for the second click: the balls are hot. Stop about 10 s after the first click.</div>`
         :`<div><b>New bowl now:</b> There's no measured number for the Wand. Start 10–20° lower, and add a short heat if needed.</div>`;
-      todo+=`<div>The same bowl again? Not recommended. The group says reheating the same flower almost always comes out burnt.</div><div>When the cap is hot the click can mislead, so trust the time.</div>`;
+      todo+=`<div>The same bowl again? Sure. The second round usually gives more vapor, and a short heat is enough: about 5–8 s in the group. A third round tends to get harsh.</div><div>When the cap is hot the click can mislead, so trust the time.</div>`;
     } else if(b.n==="Hot"){
       todo=S.dev==="yll"?`<div><b>New bowl:</b> turn on "Hot cap" below (takes 8–12 s off the range). Add the rest in short 5 s bursts and check.</div>`
         :`<div><b>New bowl:</b> turn on "Hot cap" below and start 10–20° lower. Add the rest with a short heat.</div>`;

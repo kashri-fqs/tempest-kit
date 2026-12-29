@@ -16,14 +16,15 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 14px 8
 h1{margin:0;font-size:20px;font-weight:700;white-space:nowrap;width:100%;min-height:44px;display:flex;align-items:center;justify-content:flex-end}
 h1 small{font-size:13px;font-weight:500;color:var(--muted);margin-inline-end:8px}
 nav{display:flex;gap:6px;width:100%;overflow-x:auto;scrollbar-width:none}
-nav button{flex:1}
-nav button{font:600 15px Fredoka,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--raise);color:var(--ink);cursor:pointer;white-space:nowrap}
+nav button{flex:1 1 auto}
+nav button{font:600 15px Fredoka,system-ui,sans-serif;min-height:44px;padding:0 10px;border-radius:999px;border:2px solid var(--line);background:var(--raise);color:var(--ink);cursor:pointer;white-space:nowrap}
 nav button[aria-current=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
 nav button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 main{flex:1;position:relative}
 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
 iframe[hidden]{display:none}
-@media(max-width:420px){nav button{padding:0 8px}}
+@media(max-width:420px){nav{gap:4px}nav button{padding:0 6px;font-size:14px}}
+header,nav,footer{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 h1{gap:10px}
 [dir=ltr] h1{justify-content:flex-start}
 .lang{font:600 14px Fredoka,system-ui,sans-serif;min-width:44px;min-height:36px;padding:0 10px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
@@ -33,6 +34,8 @@ footer{flex:none;padding:6px 14px;font-size:13px;line-height:1.35;color:var(--mu
 header{position:relative;justify-content:center;padding-top:10px}
 h1{justify-content:center!important;font-size:24px;min-height:40px}
 #lang{position:absolute;left:12px;top:12px}
+.mus{position:absolute;left:62px;top:12px;font-size:17px;padding:0 8px}.mus b{font-weight:600}.mus[aria-pressed=false]{opacity:.6}
+.mus.lo span{opacity:.6}
 .stripes{display:flex;width:180px;height:7px;border-radius:4px;overflow:hidden;margin:0 auto 4px}
 .stripes i{flex:1}.stripes i:nth-child(1){background:#3f6f8a}.stripes i:nth-child(2){background:#7a8f2a}.stripes i:nth-child(3){background:#c9781a}.stripes i:nth-child(4){background:#a8471c}
 #ttl{font-family:"Sedgwick Ave Display",Fredoka,sans-serif;font-weight:400;font-size:34px;line-height:1}
@@ -40,11 +43,12 @@ h1{justify-content:center!important;font-size:24px;min-height:40px}
 </head>
 <body>
 <header>
-  <h1><span id="ttl" dir="ltr">Tempest Kit</span></h1><button type="button" id="lang" class="lang">EN</button><div class="stripes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <h1><span id="ttl" dir="ltr">Tempest Kit</span></h1><button type="button" id="lang" class="lang">EN</button><button type="button" id="mus" class="lang mus" aria-pressed="true"><b aria-hidden="true"></b></button><div class="stripes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <nav id="tabs" aria-label="כלים">
     <button type="button" data-t="calc">מחשבון</button>
     <button type="button" data-t="game">משחק חימום</button>
     <button type="button" data-t="shops">איפה קונים</button>
+    <button type="button" data-t="dub">דאב לאב</button>
   </nav>
 </header>
 <main id="main"></main>
@@ -52,9 +56,9 @@ h1{justify-content:center!important;font-size:24px;min-height:40px}
 <script>
 {
   const TX={
-    he:{dir:"rtl",ttl:"ערכת הטמפסט",lang:"EN",tabs:["מחשבון","משחק חימום","איפה קונים"],credit:"מבוסס על ידע מקבוצת 972VAPE",err:"לא הצלחתי לטעון. נסו לרענן.",sfx:""},
-    en:{dir:"ltr",ttl:"Tempest Kit",lang:"עב",tabs:["Calculator","Heat game","Where to buy"],credit:"Based on knowledge from the 972VAPE group",err:"Couldn't load. Try refreshing.",sfx:".en"}};
-  const T={calc:"calculator",game:"simulator",shops:"shops"};
+    he:{dir:"rtl",ttl:"ערכת הטמפסט",lang:"EN",tabs:["מחשבון","משחק חימום","איפה קונים","דאב לאב"],mus:["מוזיקה: חזק","מוזיקה: חלש","מוזיקה: כבוי"],credit:"מבוסס על ידע מקבוצת 972VAPE",err:"לא הצלחתי לטעון. נסו לרענן.",sfx:""},
+    en:{dir:"ltr",ttl:"Tempest Kit",lang:"עב",tabs:["Calculator","Heat game","Where to buy","Dub Lab"],mus:["Music: loud","Music: low","Music: off"],credit:"Based on knowledge from the 972VAPE group",err:"Couldn't load. Try refreshing.",sfx:".en"}};
+  const T={calc:"calculator",game:"simulator",shops:"shops",dub:"dub"};
   const $=i=>document.getElementById(i), main=$("main");
   let F={}, cur="calc", L="he";
   try{L=localStorage.getItem("kitLang")||"he";}catch(e){}
@@ -64,13 +68,15 @@ h1{justify-content:center!important;font-size:24px;min-height:40px}
      $("lang").textContent=t.lang; $("credit").textContent=t.credit;
     $("lang").setAttribute("aria-label",L==="he"?"English":"עברית");
     document.querySelectorAll("#tabs button").forEach((b,i)=>b.textContent=t.tabs[i]);
-    for(const k in F) F[k].remove(); F={}; show(cur);
+    for(const k in F) if(k!=="dub"){F[k].remove(); delete F[k];} show(cur); drawMus();
   }
   function show(k){
     if(!T[k]) k="calc"; cur=k;
     if(!F[k]){const f=document.createElement("iframe");f.title=k;main.appendChild(f);F[k]=f;
-      fetch(T[k]+TX[L].sfx+".txt").then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{f.srcdoc=t}).catch(()=>{f.srcdoc='<p dir="'+TX[L].dir+'" style="font:16px sans-serif;padding:20px">'+TX[L].err+'</p>'});}
+      fetch(T[k]+(k==="dub"?"":TX[L].sfx)+".txt").then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{f.srcdoc=t}).catch(()=>{f.srcdoc='<p dir="'+TX[L].dir+'" style="font:16px sans-serif;padding:20px">'+TX[L].err+'</p>'});}
     for(const x in F) F[x].hidden=x!==k;
+    if(k!=="dub") hook(F[k]);
+    try{const m=F.dub&&F.dub.contentWindow&&F.dub.contentWindow.kitMusic;if(m&&m.on()&&m.dry)m.dry(k!=="dub");}catch(e){}
     document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.t===k));
     if(location.hash!=="#"+k) try{history.replaceState(null,"","#"+k)}catch(e){}
   }
@@ -78,8 +84,20 @@ h1{justify-content:center!important;font-size:24px;min-height:40px}
   $("lang").addEventListener("click",()=>{L=L==="he"?"en":"he";try{localStorage.setItem("kitLang",L)}catch(e){}applyLang();});
   addEventListener("message",e=>{if(e.data==="tab:shops") show("shops");});
   addEventListener("hashchange",()=>show(location.hash.slice(1)));
+  /* background beat = the Dub Lab tab, playing in its own frame */
+  const LV=[1,.4,0]; let mv=2, started=false;
+  try{const v=localStorage.getItem("kitMusic2");if(v!==null)mv=+v;}catch(e){}
+  function dubWin(){const f=F.dub;return f&&f.contentWindow&&f.contentWindow.kitMusic;}
+  function ensureDub(){if(!F.dub){const keep=cur;show("dub");show(keep);}}
+  function drawMus(){const b=$("mus");b.querySelector("b").textContent=["🔊","🔉","🔇"][mv];b.setAttribute("aria-label",TX[L].mus[mv]);b.title=TX[L].mus[mv];b.setAttribute("aria-pressed",mv<2);b.classList.toggle("lo",mv===1);}
+  function applyMus(){const m=dubWin();if(!m)return;if(mv===2){m.stop();return;}if(!m.on())m.start();m.vol(LV[mv]);if(m.dry)m.dry(cur!=="dub");}
+  function firstTap(e){if(started||(e&&e.target&&e.target.closest&&e.target.closest("#mus")))return;const m=dubWin();if(!m)return;started=true;if(mv<2){m.start();m.vol(LV[mv]);if(m.dry)m.dry(cur!=="dub");}}
+  function hook(f){if(!f||f._h)return;f._h=1;const on=()=>{try{const d=f.contentDocument;d.addEventListener("pointerdown",firstTap,true);d.addEventListener("keydown",firstTap,true);d.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href^=http]");if(!a)return;e.preventDefault();window.open(a.href,"_blank","noopener");},true);}catch(e){}};f.addEventListener("load",on);on();}
+  addEventListener("pointerdown",firstTap,true);addEventListener("keydown",firstTap,true);
+  $("mus").addEventListener("click",()=>{mv=(mv+1)%3;try{localStorage.setItem("kitMusic2",mv)}catch(e){}drawMus();started=true;applyMus();});
+  window.kitMusicOn=()=>{const m=dubWin();return !!(m&&m.on()&&mv<2);};
   cur=location.hash.slice(1)||"calc";
-  applyLang();
+  applyLang(); ensureDub();
 }
 </script>
 </body>
