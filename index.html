@@ -38,6 +38,9 @@ h1{justify-content:center!important;font-size:24px;min-height:40px}
 .mus.lo span{opacity:.6}
 .stripes{display:flex;width:180px;height:7px;border-radius:4px;overflow:hidden;margin:0 auto 4px}
 .stripes i{flex:1}.stripes i:nth-child(1){background:#3f6f8a}.stripes i:nth-child(2){background:#7a8f2a}.stripes i:nth-child(3){background:#c9781a}.stripes i:nth-child(4){background:#a8471c}
+/* Netlify free badge (fixed top-right, ~64px): give it its own strip above the title */
+body.nf header{padding-top:62px}
+body.nf #lang,body.nf .mus{top:14px}
 #ttl{font-family:"Sedgwick Ave Display",Fredoka,sans-serif;font-weight:400;font-size:34px;line-height:1}
 </style>
 </head>
@@ -98,6 +101,8 @@ h1{justify-content:center!important;font-size:24px;min-height:40px}
   window.kitMusicOn=()=>{const m=dubWin();return !!(m&&m.on()&&mv<2);};
   cur=location.hash.slice(1)||"calc";
   applyLang(); ensureDub();
+  const nf=()=>{if(document.getElementById("nl-badge-frame"))document.body.classList.add("nf");};nf();
+  new MutationObserver(nf).observe(document.body,{childList:true});
 }
 </script>
 </body>
